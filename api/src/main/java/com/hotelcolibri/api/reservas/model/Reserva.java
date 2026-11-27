@@ -1,11 +1,11 @@
-package com.hotelcolibri.api.reservas;
+package com.hotelcolibri.api.reservas.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-import com.hotelcolibri.api.habitaciones.Habitacion;
+import com.hotelcolibri.api.habitaciones.model.Habitacion;
+import com.hotelcolibri.api.huespedes.model.Huesped;
 
-import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -31,6 +31,11 @@ public class Reserva {
     private Habitacion habitacion;
 
     //esperar a mafer para poder implementar el huesped con su id de la otra tabla
+    //update ya quedo :)
+    @ManyToOne (optional = false)
+    @JoinColumn (name ="huesped", nullable =false)
+    private Huesped huesped;
+
 
     @Column(name ="fecha_entrada",nullable= false)
     private LocalDate fechaEntrada;

@@ -1,4 +1,4 @@
-package com.hotelcolibri.api.huespedes;
+package com.hotelcolibri.api.huespedes.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
