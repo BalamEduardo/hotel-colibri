@@ -1,93 +1,95 @@
-#Servicio Soap de divisas
-
-import logging
 from decimal import Decimal, ROUND_HALF_UP
-from wsgiref.simple_server import make_server
-from spyne import Application, ServiceBase, rpc, Unicode, Array
-from spyne.model.primitive import Decimal as DecimalXsd
-from spyne.error import Fault
+from spyne import (Application,ServiceBase,rpc,Unicode,Array,Decimal as SpyneDecimal,Fault)
 from spyne.protocol.soap import Soap11
 from spyne.server.wsgi import WsgiApplication
+from wsgiref.simple_server import make_server
 
-NAMESPACE = "http://hotelcolibri.mx/divisas"
-HOST = "127.0.0.1"
-PORT = 8001
-
-TASAS = {
+divisas = {
     "MXN": Decimal("1.00"),
     "USD": Decimal("18.00"),
+    "EUR": Decimal("21.00"),
+    "CAD": Decimal("13.00")
 }
 
-DOS_DECIMALES = Decimal("0.01")
-SEIS_DECIMALES = Decimal("0.000001")
+def listarMonedas():
+    lista = list(divisas.keys())
 
-class MonedaNoSoportada(Fault):
-    __type_name__ = "MonedaNoSoportada"
+    return lista
 
-    def __init__(self, codigo):
-        super().__init__(
-            faultcode="Client.MonedaNoSoportada",
-            faultstring=f"La moneda '{codigo}' no es soportada",
+def validar_moneda(moneda):
+
+    moneda_normalizada = moneda.strip().upper()
+
+    if moneda_normalizada not in divisas:
+        raise Fault(
+            faultcode = "Client.MonedaNoSoportada",
+            faultstring = "Moneda no soportada"
         )
 
+    return moneda_normalizada
 
-class MontoInvalido(Fault):
-    __type_name__ = "MontoInvalido"
 
-    def __init__(self, monto):
-        super().__init__(
-            faultcode="Client.MontoInvalido",
-            faultstring=f"El monto '{monto}' no es valido",
+def obtenerTipoCambio(origen, destino):
+
+    origen = validar_moneda(origen)
+    destino = validar_moneda(destino)
+
+    tasa_origen = divisas[origen]
+    tasa_destino = divisas[destino]
+
+    tipo_cambio = tasa_origen / tasa_destino
+
+    return tipo_cambio.quantize(
+        Decimal("0.000001"),
+        rounding=ROUND_HALF_UP
+    )
+
+def convertir(monto, origen, destino):
+
+    if monto <= 0:
+        raise Fault(
+            faultcode = "Client.MontoInvalido",
+            faultstring = "Monto Invalido"
         )
 
+    origen = validar_moneda(origen)
+    destino = validar_moneda(destino)
 
-def _tasa(codigo):
-    clave = codigo.strip().upper() if codigo is not None else ""
-    if clave not in TASAS:
-        raise MonedaNoSoportada(codigo)
-    return TASAS[clave]
+    tasa_origen = divisas[origen]
+    tasa_destino = divisas[destino]
 
+    monto_convertido = monto * tasa_origen / tasa_destino
 
-def calcular_tipo_cambio(origen, destino):
-    tasa_origen = _tasa(origen)
-    tasa_destino = _tasa(destino)
-    return (tasa_origen / tasa_destino).quantize(SEIS_DECIMALES, rounding=ROUND_HALF_UP)
-
-
-def calcular_conversion(monto, origen, destino):
-    tasa_origen = _tasa(origen)
-    tasa_destino = _tasa(destino)
-    if monto is None or monto <= 0:
-        raise MontoInvalido(monto)
-    return (monto * tasa_origen / tasa_destino).quantize(DOS_DECIMALES, rounding=ROUND_HALF_UP)
+    return monto_convertido.quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP
+    )
 
 
 class DivisasService(ServiceBase):
+
     @rpc(_returns=Array(Unicode))
     def listarMonedas(ctx):
-        return list(TASAS.keys())
+        return listarMonedas()
 
-    @rpc(
-        Unicode(min_occurs=1, nillable=False),
-        Unicode(min_occurs=1, nillable=False),
-        _returns=DecimalXsd,
-        _throws=[MonedaNoSoportada],
-    )
+    @rpc(Unicode(min_occurs=1, nillable=False), Unicode(min_occurs=1, nillable=False), _returns=SpyneDecimal)
     def obtenerTipoCambio(ctx, origen, destino):
-        return calcular_tipo_cambio(origen, destino)
+        return obtenerTipoCambio(origen, destino)
 
+    @rpc(SpyneDecimal (min_occurs=1, nillable=False), Unicode(min_occurs=1, nillable=False), Unicode(min_occurs=1, nillable=False), _returns=SpyneDecimal)
+    def convertir(ctx, monto, origen, destino):
+        return convertir(monto, origen, destino)
 
-aplicacion = Application(
+application = Application(
     [DivisasService],
-    tns=NAMESPACE,
+    tns="http://hotelcolibri.mx/divisas",
     name="Divisas",
     in_protocol=Soap11(validator="lxml"),
-    out_protocol=Soap11(),
+    out_protocol=Soap11()
 )
 
-
+wsgi_application = WsgiApplication(application)
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    servidor = make_server(HOST, PORT, WsgiApplication(aplicacion))
-    logging.info("Servicio de divisas en http://localhost:%d/?wsdl", PORT)
-    servidor.serve_forever()
+    server = make_server("localhost", 8001, wsgi_application)
+    print("Servicio de divisas funcionando en 8001")
+    server.serve_forever()
