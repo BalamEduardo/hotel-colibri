@@ -16,7 +16,7 @@ Proceso: detectar → proponer y explicar el impacto → evaluar entre los tres 
 
 ## 2. Alcance y arquitectura
 
-Sistema de reservas hoteleras con API REST como fachada, dos servicios SOAP independientes y MySQL. El consumidor externo no necesita conocer WSDL, Faults ni puertos SOAP. Véase el [diagrama general de arquitectura y estado de avance](DIAGRAMAS.md), que distingue lo desarrollado de la integración pendiente.
+Sistema de reservas hoteleras con API REST como fachada, dos servicios SOAP independientes y MySQL. El consumidor externo no necesita conocer WSDL, Faults ni puertos SOAP.
 
 ```mermaid
 flowchart TD
@@ -183,7 +183,6 @@ hotel-colibri/
   docs/
     ACUERDOS.md
     BITACORA.md
-    DIAGRAMAS.md
     arquitectura_y_diseno.pdf
     hotel-colibri.postman_collection.json
     evidencias/
