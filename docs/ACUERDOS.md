@@ -1,8 +1,8 @@
 # Hotel Colibrí — Acuerdos internos de desarrollo
 
-**Versión:** 0.2 · **Fecha:** 27/11/2026  
+**Versión:** 0.3 · **Fecha:** 27/11/2026  
 **Equipo:** Balam, Eduardo y Mafer  
-**Estado:** propuesta revisada por Balam, pendiente de revisión y aprobación colectiva. El avance SOAP y la integración en Git son hechos registrados; las nuevas asignaciones y reglas requieren conformidad del equipo.
+**Estado:** propuesta revisada por Balam, pendiente de revisión y aprobación colectiva. El avance SOAP, la base Java compartida y su integración en Git son hechos registrados; las nuevas asignaciones y reglas requieren conformidad del equipo.
 
 > Guía interna de coordinación. No sustituye el enunciado oficial ni el PDF de arquitectura y diseño que entregaremos. Los requisitos del profesor tienen prioridad. Las decisiones propias aquí descritas son propuestas hasta su aprobación colectiva. Las funcionalidades implementadas se identifican expresamente y su avance se registra en [BITACORA.md](BITACORA.md).
 
@@ -16,7 +16,7 @@ Proceso: detectar → proponer y explicar el impacto → evaluar entre los tres 
 
 ## 2. Alcance y arquitectura
 
-Sistema de reservas hoteleras con API REST como fachada, dos servicios SOAP independientes y MySQL. El consumidor externo no necesita conocer WSDL, Faults ni puertos SOAP.
+Sistema de reservas hoteleras con API REST como fachada, dos servicios SOAP independientes y MySQL. El consumidor externo no necesita conocer WSDL, Faults ni puertos SOAP. Véase el [diagrama general de arquitectura y estado de avance](DIAGRAMAS.md), que distingue lo desarrollado de la integración pendiente.
 
 ```mermaid
 flowchart TD
@@ -56,21 +56,21 @@ Dependencias iniciales: Spring Web MVC, Spring Data JPA, MySQL Connector/J. Las 
 
 | Integrante | Módulo principal | Rama de trabajo |
 |---|---|---|
-| Balam | Servicios SOAP, integración e infraestructura Java | feature/soap-divisas y feature/soap-pagos (integradas); feature/java-soap-client (siguiente) |
+| Balam | Servicios SOAP, integración e infraestructura Java | feature/soap-divisas y feature/soap-pagos (integradas); feature/java-soap-client (base Java integrada) |
 | Eduardo | Reservas, disponibilidad, reglas de negocio y composición | feature/reservas |
 | Mafer | Habitaciones, huéspedes y organización de evidencias | feature/habitaciones-huespedes |
 
 ### 4.1. Balam — SOAP e integración Java
 
-**Realizado e integrado en develop:** servicios Python de divisas, pagos y facturación; tres y cuatro operaciones respectivamente; validaciones, SOAP Faults, ambos WSDL y pruebas directas en Postman. Consultar la bitácora para el alcance y las evidencias pendientes.
+**Realizado e integrado en develop:** servicios Python de divisas, pagos y facturación; tres y cuatro operaciones respectivamente; validaciones, SOAP Faults, ambos WSDL y pruebas directas en Postman. También están disponibles DivisasClient, PagosClient, las seis excepciones compartidas, GlobalExceptionHandler y su prueba automatizada (6 casos exitosos según el resultado local). Consultar la bitácora para el alcance y las evidencias pendientes.
 
 **Pendiente:**
 
 - Coordinar la configuración de Maven, dependencias y propiedades compartidas.
 - Generar clientes Java mediante wsimport desde los WSDL locales, con paquetes separados.
-- Implementar DivisasClient, PagosClient y sus adaptadores SOAP.
+- Implementar los adaptadores SOAP de DivisasClient y PagosClient (interfaces ya creadas).
 - Configurar endpoints y tiempos de espera; traducir SOAP Faults y fallas de comunicación.
-- Implementar las excepciones compartidas y GlobalExceptionHandler según contratos acordados.
+- Completar el manejo de errores automáticos de validación y el mapeo de Faults; revisar las excepciones y GlobalExceptionHandler existentes con el equipo.
 - Implementar GET /api/v1/divisas y configurar OpenAPI.
 - Probar comunicación Java-Python, errores y servicio no disponible; generar evidencias.
 
@@ -111,7 +111,7 @@ Arquitectura, glosario, documentación final, integración y defensa: responsabi
 
 Balam puede desarrollar y probar SOAP sin Java ni MySQL. Mafer puede desarrollar habitaciones y huéspedes sin SOAP ni las operaciones de reservas. Eduardo requiere los modelos y repositorios de habitaciones y huéspedes, y contratos Java de divisas y pagos; no necesita sus implementaciones completas para empezar.
 
-Los proveedores SOAP y sus WSDL ya están integrados en develop (6fc6c57, antes de la actualización documental). La base común Java sigue pendiente. Se propone acordar sus contratos y construirla por entregas pequeñas y compilables; no es necesario esperar a que estén completos los adaptadores SOAP para avanzar en reservas.
+Los proveedores SOAP y sus WSDL ya están integrados en develop (6fc6c57, antes de la actualización documental). La base común Java está parcialmente disponible: las dos interfaces SOAP, seis excepciones, GlobalExceptionHandler y su prueba están integrados en develop. Queda por completar la base de entidades y repositorios y acordar los contratos pendientes. Se propone continuar por entregas pequeñas y compilables; no es necesario esperar a que estén completos los adaptadores SOAP para avanzar en reservas.
 
 | Elemento común propuesto | Responsable de implementación | Consumidores |
 |---|---|---|
@@ -127,7 +127,7 @@ Los nombres, firmas, restricciones JPA y contratos comunes se revisan y aprueban
 
 **Orden de trabajo propuesto:**
 
-1. Balam prepara interfaces SOAP y excepciones comunes; Mafer prepara entidades y repositorios de habitaciones y huéspedes.
+1. Balam ya publicó las interfaces SOAP y excepciones comunes; Mafer prepara las entidades y repositorios de habitaciones y huéspedes.
 2. Revisar y llevar a develop las piezas mínimas cuando compilen y sean compatibles; Eduardo puede diseñar firmas y pruebas de reservas mientras tanto.
 3. Eduardo incorpora Reserva, EstadoReserva y ReservaRepository cuando sus dependencias estén disponibles; coordina con Mafer las consultas necesarias.
 4. Desde la base compartida, cada integrante continúa su módulo. Balam avanza con clientes SOAP reales; Mafer con CRUD y datos iniciales; Eduardo con reglas y composición, usando mocks de las interfaces en pruebas mientras sea necesario.
@@ -183,6 +183,7 @@ hotel-colibri/
   docs/
     ACUERDOS.md
     BITACORA.md
+    DIAGRAMAS.md
     arquitectura_y_diseno.pdf
     hotel-colibri.postman_collection.json
     evidencias/
@@ -310,7 +311,7 @@ public interface PagosClient {
 }
 ```
 
-Las interfaces y adaptadores todavía no están implementados. Eduardo consume las interfaces; Balam implementa adaptadores que llaman a los clientes generados a partir de los WSDL y traducen errores. Pendiente de aprobación conjunta de nombres, firmas, inyección y tratamiento de excepciones.
+Las dos interfaces están declaradas, compiladas e integradas en develop con las firmas mostradas. Los adaptadores y clientes generados todavía están pendientes; las interfaces por sí solas no realizan llamadas SOAP. Eduardo consume las interfaces; Balam implementa adaptadores que llaman a los clientes generados a partir de los WSDL y traducen errores. Pendiente de aprobación conjunta de nombres, firmas, inyección y tratamiento de excepciones.
 
 ## 13. Endpoints REST propuestos
 
@@ -405,9 +406,9 @@ Si falla conversión o autorización, la reserva sigue PENDIENTE. Si falla MySQL
 | ServicioExternoException | 502 | Fault SOAP inesperado |
 | ServicioNoDisponibleException | 503 | Servicio SOAP no disponible |
 
-Propuesta: excepciones RuntimeException con mensaje y GlobalExceptionHandler para generar ProblemDetail. Ejemplo: {"type":"about:blank","title":"Conflict","status":409,"detail":"La habitación no está disponible.","instance":"/api/v1/reservas"}.
+Implementado e integrado: seis excepciones RuntimeException con constructor String mensaje y GlobalExceptionHandler para generar ProblemDetail. Las seis correspondencias HTTP se comprobaron mediante JUnit y MockMvc en una prueba aislada (resultado local reportado: 6 pruebas, 0 fallos, 0 errores). Ejemplo: {"type":"about:blank","title":"Conflict","status":409,"detail":"La habitación no está disponible.","instance":"/api/v1/reservas"}.
 
-No devolver stack traces ni datos sensibles. Los tres deben acordar constructores, mapeo completo de Faults, errores de validación automática y conflictos de unicidad.
+No devolver stack traces ni datos sensibles. Los tres deben revisar los constructores disponibles y acordar el mapeo completo de Faults, errores de validación automática y conflictos de unicidad; estos casos adicionales siguen pendientes.
 
 ## 17. Semántica y JSON-LD
 
@@ -445,7 +446,7 @@ Los cambios en contratos, interfaces, entidades compartidas, dependencias y conf
 | feature/soap-divisas | Integrada |
 | feature/soap-pagos | Integrada |
 | fix/soap-divisas | Corrección integrada en main y sincronizada con develop |
-| feature/java-soap-client | Siguiente actividad de Balam |
+| feature/java-soap-client | Base Java compartida integrada; continuar integración SOAP en una rama desde develop actualizado |
 | feature/reservas | Eduardo |
 | feature/habitaciones-huespedes | Mafer |
 
@@ -482,7 +483,7 @@ Los cambios en contratos, interfaces, entidades compartidas, dependencias y conf
 | 17. JSON-LD | Eduardo |
 | 18. Servicio no disponible | Balam |
 
-Estado al 27/11: se realizaron pruebas directas de ambos proveedores SOAP (véase bitácora); todavía no se han ejecutado los 18 casos REST del sistema integrado. Pendiente consolidar evidencias.
+Estado al 27/11: se realizaron pruebas directas de ambos proveedores SOAP y seis pruebas automatizadas exitosas del manejador global (JUnit y MockMvc, resultado local reportado). Todavía no se han ejecutado los 18 casos REST del sistema integrado ni se ha comprobado la comunicación Java-Python. Pendiente consolidar evidencias.
 
 Mafer añade pruebas de habitaciones y huéspedes. Ejecutar los 18 casos del enunciado en el sistema integrado, guardar respuestas y evidencias; probar también individualmente todas las operaciones y Faults SOAP. No confundir pruebas directas SOAP con las pruebas REST oficiales.
 
@@ -532,10 +533,10 @@ Cada integrante genera su contenido y sus evidencias. La revisión y entrega fin
 - [ ] Acordar contratos REST completos (parámetros, DTOs, respuestas, errores).
 - [ ] Definir pruebas independientes, mocks y arranque local sin dependencias incompletas.
 - [ ] Acordar quién implementa cada archivo de la base compartida.
-- [ ] Compilar y probar la base común en develop.
+- [ ] Completar, compilar y probar la base común en develop (interfaces y manejo de errores personalizados ya compilados y probados; entidades y repositorios aún por verificar).
 - [ ] Crear o actualizar las ramas individuales desde develop, coordinando primero las piezas comunes necesarias.
 
-Los dos servicios SOAP ya están integrados. Mientras se revisan los acuerdos, se pueden preparar las tareas propias y las piezas comunes de manera coordinada. Ninguna propuesta de esta lista debe considerarse aprobada por Eduardo o Mafer todavía.
+Los dos servicios SOAP, las interfaces Java y el manejo de excepciones personalizadas ya están integrados. Mientras se revisan los acuerdos, se pueden preparar las tareas propias y las piezas comunes de manera coordinada. Ninguna propuesta de esta lista debe considerarse aprobada por Eduardo o Mafer todavía.
 
 ## 24. Historial de modificaciones
 
@@ -543,3 +544,4 @@ Los dos servicios SOAP ya están integrados. Mientras se revisan los acuerdos, s
 |---|---|---|---|
 | 0.1 | 26/11/2026 | Primera propuesta de Balam con apoyo de ChatGPT; diseño, reparto, contratos y revisión colaborativa | Pendiente de aportaciones del equipo |
 | 0.2 | 27/11/2026 | Avance SOAP y WSDL, responsabilidades detalladas, responsables de archivos compartidos, orden de trabajo, documentación y reglas de coordinación Git; enlace a bitácora | Revisada por Balam; pendiente de aprobación colectiva |
+| 0.3 | 27/11/2026 | Estado de la base Java compartida, pruebas del manejador global y diagrama general de arquitectura; actualización de pendientes sin cambiar las responsabilidades ni las firmas | Avance registrado; pendiente de aprobación colectiva de acuerdos |
