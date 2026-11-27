@@ -1,10 +1,10 @@
 # Hotel Colibrí — Acuerdos internos de desarrollo
 
-**Versión:** 0.1 · **Fecha:** 26/11/2026  
+**Versión:** 0.2 · **Fecha:** 27/11/2026  
 **Equipo:** Balam, Eduardo y Mafer  
-**Estado:** propuesta inicial, pendiente de revisión y aprobación colectiva.
+**Estado:** propuesta revisada por Balam, pendiente de revisión y aprobación colectiva. El avance SOAP y la integración en Git son hechos registrados; las nuevas asignaciones y reglas requieren conformidad del equipo.
 
-> Guía interna de coordinación. No sustituye el enunciado oficial ni el PDF de arquitectura y diseño que entregaremos. Los requisitos del profesor tienen prioridad. Las decisiones propias aquí descritas son propuestas, no obligaciones definitivas ni funcionalidades ya implementadas.
+> Guía interna de coordinación. No sustituye el enunciado oficial ni el PDF de arquitectura y diseño que entregaremos. Los requisitos del profesor tienen prioridad. Las decisiones propias aquí descritas son propuestas hasta su aprobación colectiva. Las funcionalidades implementadas se identifican expresamente y su avance se registra en [BITACORA.md](BITACORA.md).
 
 ## 1. Propósito y revisión colaborativa
 
@@ -52,33 +52,88 @@ Se propone incluir huéspedes y JSON-LD por su relación con la rúbrica y las p
 
 Dependencias iniciales: Spring Web MVC, Spring Data JPA, MySQL Connector/J. Las dependencias de integración, wsimport, OpenAPI y validación se incorporarán cuando se acuerden y se compruebe su compatibilidad. Cada integrante usa su propia base local y configura DB_USERNAME y DB_PASSWORD sin guardar credenciales en Git. El entorno inicial fue comprobado en Windows; cada integrante verificará su instalación.
 
-## 4. Distribución propuesta
+## 4. Distribución propuesta y límites de responsabilidad
 
-| Integrante | Responsabilidades | Rama propuesta |
+| Integrante | Módulo principal | Rama de trabajo |
 |---|---|---|
-| Balam | Ambos SOAP, WSDL y Faults; clientes Java con wsimport; traducción de errores; configuración compartida y OpenAPI; GET /api/v1/divisas; pruebas SOAP e integración técnica | feature/soap-integracion |
-| Eduardo | Reservas, disponibilidad, fechas, traslapes, cálculo de total, estados, cotización, composición de pagos/reembolsos/facturas, persistencia, JSON-LD de reservas y cotizaciones, pruebas de negocio | feature/reservas |
-| Mafer | Habitaciones y huéspedes: CRUD, validaciones básicas, datos iniciales, JSON-LD de sus entidades, pruebas propias; organización de colección y evidencias | feature/habitaciones-huespedes |
+| Balam | Servicios SOAP, integración e infraestructura Java | feature/soap-divisas y feature/soap-pagos (integradas); feature/java-soap-client (siguiente) |
+| Eduardo | Reservas, disponibilidad, reglas de negocio y composición | feature/reservas |
+| Mafer | Habitaciones, huéspedes y organización de evidencias | feature/habitaciones-huespedes |
 
-Arquitectura, glosario, documentación final, integración y defensa: responsabilidad compartida. Cada integrante genera sus propias pruebas y evidencias; Mafer organiza los archivos, no tiene que probar por sí sola todo el sistema.
+### 4.1. Balam — SOAP e integración Java
+
+**Realizado e integrado en develop:** servicios Python de divisas, pagos y facturación; tres y cuatro operaciones respectivamente; validaciones, SOAP Faults, ambos WSDL y pruebas directas en Postman. Consultar la bitácora para el alcance y las evidencias pendientes.
+
+**Pendiente:**
+
+- Coordinar la configuración de Maven, dependencias y propiedades compartidas.
+- Generar clientes Java mediante wsimport desde los WSDL locales, con paquetes separados.
+- Implementar DivisasClient, PagosClient y sus adaptadores SOAP.
+- Configurar endpoints y tiempos de espera; traducir SOAP Faults y fallas de comunicación.
+- Implementar las excepciones compartidas y GlobalExceptionHandler según contratos acordados.
+- Implementar GET /api/v1/divisas y configurar OpenAPI.
+- Probar comunicación Java-Python, errores y servicio no disponible; generar evidencias.
+
+**Archivos:** soap/, api/pom.xml, api/src/main/resources/wsdl/, api/src/main/resources/application.properties, paquetes Java soap/, config/ y exception/. Las modificaciones de contratos o configuración se coordinan con los afectados.
+
+No implementa la lógica de reservas ni el CRUD de habitaciones y huéspedes. Eduardo consume las interfaces internas, no las clases generadas directamente.
+
+### 4.2. Eduardo — Reservas y composición
+
+- Implementar Reserva, EstadoReserva y ReservaRepository, incluidas consultas de traslape, disponibilidad, filtros y existencia de reservas por habitación.
+- Crear, consultar y listar reservas; validar fechas, capacidad, habitación activa, traslapes y referencias.
+- Calcular y almacenar el total MXN; controlar el ciclo de vida de la reserva.
+- Implementar GET /api/v1/habitaciones/disponibles aunque la URI pertenezca a habitaciones. Coordinar con Mafer para no duplicar rutas.
+- Implementar cotización, pago, facturación, cancelación, solicitud de reembolso, check-in y check-out.
+- Consumir DivisasClient y PagosClient sin duplicar proveedores Python, clientes generados ni adaptadores.
+- Implementar DTOs, controladores, servicios y JSON-LD de reservas y cotizaciones.
+- Probar sus reglas, endpoints y composición; documentar fallas e inconsistencias con Balam.
+
+**Archivos:** paquete Java reservas/. **Dependencias:** modelos y repositorios de habitaciones y huéspedes, interfaces SOAP y excepciones comunes. Coordina las consultas que requiera Mafer.
+
+### 4.3. Mafer — Habitaciones, huéspedes y evidencias
+
+- Implementar Habitacion, TipoHabitacion, HabitacionRepository, Huesped y HuespedRepository.
+- Implementar servicios, controladores y DTOs de habitaciones y huéspedes.
+- Crear, consultar, actualizar, activar y desactivar habitaciones; validar número único, capacidad y precio; coordinar con Eduardo la consulta de reservas para impedir eliminaciones incompatibles con el enunciado.
+- Cargar las habitaciones iniciales 101, 102 y 201 de forma idempotente.
+- Crear, consultar y actualizar huéspedes; validar datos y correo único y válido.
+- Implementar JSON-LD de habitaciones y huéspedes.
+- Probar sus propios endpoints y generar evidencias; organizar colección Postman y evidencias de los tres.
+
+**Archivos:** paquetes Java habitaciones/ y huespedes/, organización de docs/evidencias/ y colección Postman. **Dependencias:** Spring Boot, MySQL, excepciones comunes y consulta de reservas cuando aplique. No implementa SOAP ni lógica de disponibilidad o composición de reservas.
+
+### 4.4. Responsabilidades compartidas
+
+Arquitectura, glosario, documentación final, integración y defensa: responsabilidad compartida. Cada integrante genera sus propias pruebas, documenta sus decisiones y puede explicar el código. Mafer organiza las evidencias, no prueba por sí sola todo el sistema. Cualquiera puede revisar y proponer mejoras de otros módulos; implementar una funcionalidad ajena requiere coordinación y reasignación explícita (sección 19).
 
 ## 5. Trabajo paralelo y base común
 
 Balam puede desarrollar y probar SOAP sin Java ni MySQL. Mafer puede desarrollar habitaciones y huéspedes sin SOAP ni las operaciones de reservas. Eduardo requiere los modelos y repositorios de habitaciones y huéspedes, y contratos Java de divisas y pagos; no necesita sus implementaciones completas para empezar.
 
-Antes de crear las ramas individuales se propone acordar y construir una base mínima compilable en develop.
+Los proveedores SOAP y sus WSDL ya están integrados en develop (6fc6c57, antes de la actualización documental). La base común Java sigue pendiente. Se propone acordar sus contratos y construirla por entregas pequeñas y compilables; no es necesario esperar a que estén completos los adaptadores SOAP para avanzar en reservas.
 
-| Elemento común propuesto | Para quién |
-|---|---|
-| Habitacion.java, TipoHabitacion.java, HabitacionRepository.java | Eduardo y Mafer |
-| Huesped.java, HuespedRepository.java | Eduardo y Mafer |
-| Reserva.java, EstadoReserva.java, ReservaRepository.java | Eduardo y, cuando corresponda, Mafer/Balam |
-| DivisasClient.java, PagosClient.java | Balam y Eduardo |
-| Excepciones compartidas y GlobalExceptionHandler.java | Los tres |
-| pom.xml, application.properties | Los tres |
-| Contratos REST (URI, parámetros, DTO, respuestas y errores) | Los tres |
+| Elemento común propuesto | Responsable de implementación | Consumidores |
+|---|---|---|
+| Habitacion.java, TipoHabitacion.java, HabitacionRepository.java | Mafer | Eduardo y Mafer |
+| Huesped.java, HuespedRepository.java | Mafer | Eduardo y Mafer |
+| Reserva.java, EstadoReserva.java, ReservaRepository.java | Eduardo | Eduardo y Mafer (consultas pertinentes) |
+| DivisasClient.java, PagosClient.java | Balam | Balam y Eduardo |
+| Excepciones compartidas y GlobalExceptionHandler.java | Balam | Los tres |
+| pom.xml, application.properties | Balam | Los tres |
+| Contratos REST (URI, parámetros, DTO, respuestas y errores) | Cada responsable de endpoint, en coordinación con los demás | Los tres |
 
-Los nombres, firmas, restricciones JPA y responsables de implementar estos archivos se deben revisar y aprobar entre los tres. No es necesario crear módulos completos ni controladores antes de repartir el trabajo.
+Los nombres, firmas, restricciones JPA y contratos comunes se revisan y aprueban entre los tres. Ser responsable de implementación y mantenimiento no implica autoridad para cambiar unilateralmente un contrato compartido.
+
+**Orden de trabajo propuesto:**
+
+1. Balam prepara interfaces SOAP y excepciones comunes; Mafer prepara entidades y repositorios de habitaciones y huéspedes.
+2. Revisar y llevar a develop las piezas mínimas cuando compilen y sean compatibles; Eduardo puede diseñar firmas y pruebas de reservas mientras tanto.
+3. Eduardo incorpora Reserva, EstadoReserva y ReservaRepository cuando sus dependencias estén disponibles; coordina con Mafer las consultas necesarias.
+4. Desde la base compartida, cada integrante continúa su módulo. Balam avanza con clientes SOAP reales; Mafer con CRUD y datos iniciales; Eduardo con reglas y composición, usando mocks de las interfaces en pruebas mientras sea necesario.
+5. Integrar mediante Pull Requests pequeños y repetir las pruebas con los servicios reales.
+
+Si una pieza falta, comunicar la dependencia y adelantar tareas propias. No crear implementaciones alternativas de módulos ajenos. Las simulaciones se limitan a pruebas o a un perfil local acordado y no sustituyen los clientes reales en la entrega.
 
 ### 5.1. Repositorios sugeridos (pendientes de aprobación)
 
@@ -127,6 +182,7 @@ hotel-colibri/
     src/test/java/com/hotelcolibri/api/
   docs/
     ACUERDOS.md
+    BITACORA.md
     arquitectura_y_diseno.pdf
     hotel-colibri.postman_collection.json
     evidencias/
@@ -134,7 +190,7 @@ hotel-colibri/
   README.md
 ```
 
-Balam mantiene soap/ (Python), api/.../soap/, config/, exception/, WSDL y pom.xml. Eduardo mantiene reservas/. Mafer mantiene habitaciones/ y huespedes/. Los archivos comunes y los documentos se coordinan para evitar ediciones simultáneas. La disponibilidad propuesta pertenece a Eduardo aunque la URI esté bajo /habitaciones. Cualquier modificación que afecte a otro módulo se comunica antes.
+Balam mantiene soap/ (Python), api/.../soap/, config/, exception/, WSDL, pom.xml y application.properties. Eduardo mantiene reservas/. Mafer mantiene habitaciones/ y huespedes/. Los archivos comunes y los documentos se coordinan para evitar ediciones simultáneas. La disponibilidad propuesta pertenece a Eduardo aunque la URI esté bajo /habitaciones. Cualquier modificación que afecte a otro módulo se comunica antes.
 
 ## 7. Arquitectura interna REST
 
@@ -201,6 +257,8 @@ Facturar no cambia el estado y solo se permite una vez. Las transiciones inváli
 
 ## 11. Contratos SOAP establecidos por el profesor
 
+Ambos proveedores y sus WSDL ya están implementados e integrados en develop. Se realizaron pruebas directas SOAP; la integración Java y las pruebas REST siguen pendientes. Véase [BITACORA.md](BITACORA.md).
+
 Se conservan operaciones, parámetros, tipos, namespaces, puertos y Faults del enunciado. SOAP 1.1, parámetros obligatorios (min_occurs=1), validación lxml, servicios ejecutables en procesos independientes. El enunciado es la referencia definitiva para detalles.
 
 ### Divisas
@@ -252,7 +310,7 @@ public interface PagosClient {
 }
 ```
 
-Eduardo consume las interfaces; Balam implementa adaptadores que llaman a los clientes generados a partir de los WSDL y traducen errores. Pendiente de aprobación conjunta de nombres, firmas, inyección y tratamiento de excepciones.
+Las interfaces y adaptadores todavía no están implementados. Eduardo consume las interfaces; Balam implementa adaptadores que llaman a los clientes generados a partir de los WSDL y traducen errores. Pendiente de aprobación conjunta de nombres, firmas, inyección y tratamiento de excepciones.
 
 ## 13. Endpoints REST propuestos
 
@@ -368,13 +426,38 @@ Java: PascalCase para clases, camelCase para métodos y variables. Python: snake
 
 ## 19. Git y coordinación
 
-- main: versión estable. develop: integración y acuerdos.
-- Crear las ramas feature a partir de develop una vez aprobada y compilada la base común.
-- Pull Requests hacia develop; revisar cambios antes de integrar y actualizar ramas con frecuencia.
-- Commits pequeños y descriptivos. Prefijos feat, fix, docs, chore, test como convención opcional del equipo.
-- No subir contraseñas, entornos virtuales, target ni temporales.
-- Cada integrante usa su base de datos local.
-- Este documento evoluciona en develop. Si se retira de la versión final, sus commits anteriores seguirán existiendo en el historial. Las decisiones relevantes se trasladarán al documento de entrega. No reescribir el historial para ocultar contribuciones.
+### 19.1. Responsabilidad de módulos
+
+Cada funcionalidad tiene un responsable principal encargado de implementación, mantenimiento, validaciones, pruebas y documentación. Todos pueden revisar cualquier módulo, detectar errores y proponer mejoras.
+
+Antes de iniciar una actividad, consultar la distribución de responsabilidades, verificar el estado de la funcionalidad, actualizar la información del repositorio, trabajar desde la rama correspondiente y comunicar las dependencias o cambios que afecten a otros.
+
+No iniciar una implementación alternativa de una funcionalidad asignada a otro integrante sin comunicarlo y acordar previamente la reasignación. Si se detecta un error en otro módulo, informar al responsable, explicar el problema y proponer una solución. Si hay un bloqueo, adelantar actividades propias o coordinar la resolución de la dependencia, sin duplicar trabajo.
+
+Los cambios en contratos, interfaces, entidades compartidas, dependencias y configuración requieren revisión de los afectados antes de integrarse. Registrar las reasignaciones explícitamente en este documento.
+
+### 19.2. Flujo de ramas
+
+| Rama | Finalidad / estado |
+|---|---|
+| main | Versiones estables; sin cambios directos de funcionalidades |
+| develop | Integración general y acuerdos |
+| feature/soap-divisas | Integrada |
+| feature/soap-pagos | Integrada |
+| fix/soap-divisas | Corrección integrada en main y sincronizada con develop |
+| feature/java-soap-client | Siguiente actividad de Balam |
+| feature/reservas | Eduardo |
+| feature/habitaciones-huespedes | Mafer |
+
+- Crear ramas de trabajo desde develop actualizado; las piezas de la base común pueden integrarse por separado cuando compilen.
+- Pull Requests hacia develop, con revisión antes de fusionar. Las versiones estables se integran de develop hacia main mediante Pull Request.
+- Revisar git status y git fetch origin antes de empezar y antes de integrar. Actualizar ramas con frecuencia sin perder cambios locales.
+- Commits pequeños y descriptivos. Prefijos feat, fix, docs, chore, test como convención opcional.
+- Documentar cambios, pruebas, impacto sobre otros módulos, dependencias, modificaciones de MySQL, archivos compartidos y limitaciones.
+- No subir contraseñas, entornos virtuales, target ni temporales. Cada integrante usa su propia base local.
+- Propuesta: evaluar protección de main y exigencia de Pull Requests si el plan de GitHub lo permite. No se han configurado restricciones en esta actualización.
+- Registrar incidencias de integración y decisiones técnicas en [BITACORA.md](BITACORA.md). La duplicación de divisas del 26–27/11 quedó resuelta sin reescribir el historial.
+- Este documento evoluciona en develop. Si se retira de la versión final, sus commits anteriores seguirán en el historial. Trasladar las decisiones relevantes al documento de entrega; no reescribir el historial para ocultar contribuciones.
 
 ## 20. Pruebas obligatorias y evidencias
 
@@ -398,6 +481,8 @@ Java: PascalCase para clases, camelCase para métodos y variables. Python: snake
 | 16. Liberación de fechas | Eduardo |
 | 17. JSON-LD | Eduardo |
 | 18. Servicio no disponible | Balam |
+
+Estado al 27/11: se realizaron pruebas directas de ambos proveedores SOAP (véase bitácora); todavía no se han ejecutado los 18 casos REST del sistema integrado. Pendiente consolidar evidencias.
 
 Mafer añade pruebas de habitaciones y huéspedes. Ejecutar los 18 casos del enunciado en el sistema integrado, guardar respuestas y evidencias; probar también individualmente todas las operaciones y Faults SOAP. No confundir pruebas directas SOAP con las pruebas REST oficiales.
 
@@ -424,6 +509,20 @@ Cada funcionalidad debe cumplir el enunciado y los contratos vigentes, compilar,
 
 Entregables: ambos servicios SOAP y sus WSDL, API REST con OpenAPI y MySQL, colección Postman con evidencias, PDF de arquitectura y diseño (6–10 páginas según enunciado), README con integrantes, requisitos, arranque, pruebas, contribuciones y declaración del uso de IA. El PDF cubrirá inventario, contratos, composición, principios SOA, glosario semántico y decisiones de diseño.
 
+### 22.1. Responsables de documentación y evidencias (propuesta)
+
+| Apartado | Responsable principal |
+|---|---|
+| Diagrama de arquitectura, inventario de servicios SOAP, contratos SOAP y WSDL, configuración y arranque | Balam |
+| Composición de servicios y ciclo de vida de reservas | Eduardo |
+| Fallas de pagos y reservas | Eduardo y Balam |
+| Modelo de datos completo | Eduardo y Mafer |
+| Tabla de endpoints REST y evidencias de pruebas | Cada responsable de sus endpoints |
+| Organización de colección y evidencias | Mafer |
+| Glosario semántico, consolidación del PDF, principios SOA y defensa | Todos |
+
+Cada integrante genera su contenido y sus evidencias. La revisión y entrega final es conjunta.
+
 ## 23. Decisiones que debemos tomar juntos antes de repartir el código
 
 - [ ] Revisar distribución de responsabilidades y organización por funcionalidad.
@@ -434,13 +533,13 @@ Entregables: ambos servicios SOAP y sus WSDL, API REST con OpenAPI y MySQL, cole
 - [ ] Definir pruebas independientes, mocks y arranque local sin dependencias incompletas.
 - [ ] Acordar quién implementa cada archivo de la base compartida.
 - [ ] Compilar y probar la base común en develop.
-- [ ] Crear las ramas individuales después de aprobar esa base.
+- [ ] Crear o actualizar las ramas individuales desde develop, coordinando primero las piezas comunes necesarias.
 
-Mientras se revisan los acuerdos, se puede comenzar el servicio SOAP de divisas cuyo contrato ya está establecido en el enunciado. Ninguna propuesta de esta lista debe considerarse aprobada por Eduardo o Mafer todavía.
+Los dos servicios SOAP ya están integrados. Mientras se revisan los acuerdos, se pueden preparar las tareas propias y las piezas comunes de manera coordinada. Ninguna propuesta de esta lista debe considerarse aprobada por Eduardo o Mafer todavía.
 
 ## 24. Historial de modificaciones
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.1 | 26/11/2026 | Primera propuesta de Balam con apoyo de ChatGPT; diseño, reparto, contratos y revisión colaborativa | Pendiente de aportaciones del equipo |
-| 0.2 | Pendiente | Revisión y acuerdos de los tres | Pendiente |
+| 0.2 | 27/11/2026 | Avance SOAP y WSDL, responsabilidades detalladas, responsables de archivos compartidos, orden de trabajo, documentación y reglas de coordinación Git; enlace a bitácora | Revisada por Balam; pendiente de aprobación colectiva |
