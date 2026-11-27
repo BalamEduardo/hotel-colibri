@@ -226,7 +226,7 @@ Se comprobaron el código HTTP, el campo status y el mensaje detail para las sei
 
 Los diez archivos se verificaron en GitHub, rama develop. Eduardo puede usar las interfaces y ambos compañeros pueden utilizar las excepciones compartidas; todavía necesitan acordar sus contratos definitivos y coordinar la base de entidades y repositorios. No se agregaron dependencias ni se modificaron MySQL, los proveedores Python o los WSDL durante esta etapa.
 
-Se publicó también el [diagrama general de arquitectura](DIAGRAMAS.md), que distingue componentes desarrollados, entorno configurado y comunicación pendiente.
+Se publicó un diagrama general provisional de arquitectura y posteriormente se retiró por motivos de presentación visual.
 
 ### 6. Siguientes actividades
 
