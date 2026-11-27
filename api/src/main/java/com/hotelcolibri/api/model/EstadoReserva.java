@@ -1,4 +1,4 @@
-package com.hotelcolibri.api.reservas.model;
+package com.hotelcolibri.api.model;
 
 public enum EstadoReserva {
     PENDIENTE,

@@ -1,11 +1,11 @@
-package com.hotelcolibri.api.reservas.repository;
+package com.hotelcolibri.api.repository;
 
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.hotelcolibri.api.reservas.model.EstadoReserva;
-import com.hotelcolibri.api.reservas.model.Reserva;
+import com.hotelcolibri.api.model.EstadoReserva;
+import com.hotelcolibri.api.model.Reserva;
 
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
@@ -13,5 +13,4 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Reserva> findByHuespedID(Long huespedId);
     boolean existsByHabitacionId(Long habitacionId);
 
-    
 }
