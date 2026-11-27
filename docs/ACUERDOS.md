@@ -541,6 +541,6 @@ Los dos servicios SOAP, las interfaces Java y el manejo de excepciones personali
 
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
-| 0.1 | 26/11/2026 | Primera propuesta de Balam con apoyo de ChatGPT; diseño, reparto, contratos y revisión colaborativa | Pendiente de aportaciones del equipo |
+| 0.1 | 26/11/2026 | Primera propuesta de Balam; diseño, reparto, contratos y revisión colaborativa | Pendiente de aportaciones del equipo |
 | 0.2 | 27/11/2026 | Avance SOAP y WSDL, responsabilidades detalladas, responsables de archivos compartidos, orden de trabajo, documentación y reglas de coordinación Git; enlace a bitácora | Revisada por Balam; pendiente de aprobación colectiva |
 | 0.3 | 27/11/2026 | Estado de la base Java compartida, pruebas del manejador global y diagrama general de arquitectura; actualización de pendientes sin cambiar las responsabilidades ni las firmas | Avance registrado; pendiente de aprobación colectiva de acuerdos |
