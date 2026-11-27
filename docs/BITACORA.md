@@ -170,3 +170,72 @@ Esta limitación corresponde al alcance académico de la simulación y deberá e
 - [ ] Realizar pruebas de integración.
 - [ ] Consolidar las evidencias de Postman.
 - [ ] Revisar y aprobar los acuerdos pendientes entre los tres integrantes.
+
+---
+
+## 27 de noviembre de 2026 — Base Java compartida
+
+**Responsable de las actividades registradas:** Balam.
+
+### 1. Objetivo
+
+Preparar los contratos internos y el manejo de errores que necesitan los demás módulos de la API REST, sin depender todavía de la comunicación real con Python.
+
+### 2. Actividades y archivos
+
+Se crearon diez archivos Java, ya disponibles en `develop`:
+
+| Paquete / ubicación | Archivos |
+|---|---|
+| `api/src/main/java/com/hotelcolibri/api/soap/` | DivisasClient.java, PagosClient.java |
+| `api/src/main/java/com/hotelcolibri/api/exception/` | DatosInvalidosException.java, RecursoNoEncontradoException.java, ConflictoException.java, ReglaNegocioException.java, ServicioExternoException.java, ServicioNoDisponibleException.java, GlobalExceptionHandler.java |
+| `api/src/test/java/com/hotelcolibri/api/exception/` | GlobalExceptionHandlerTest.java |
+
+Las interfaces definen las tres operaciones de divisas y las cuatro de pagos con tipos Java (String, BigDecimal, List y boolean), sin implementar llamadas SOAP. Se conservan las firmas propuestas en ACUERDOS.md.
+
+Las seis excepciones extienden RuntimeException y reciben un mensaje. GlobalExceptionHandler utiliza @RestControllerAdvice, @ExceptionHandler y ProblemDetail para centralizar las respuestas HTTP 400, 404, 409, 422, 502 y 503.
+
+### 3. Decisiones técnicas
+
+- Separar el contrato interno Java del WSDL y de las futuras clases generadas: Eduardo podrá programar contra interfaces, sin construir XML ni depender directamente de SOAP.
+- Diferenciar tipos de excepción por su significado y centralizar la traducción a HTTP.
+- Probar el manejador con JUnit y MockMvc, mediante un controlador exclusivo de pruebas y seis casos parametrizados. No se agrega un endpoint de prueba a producción.
+- Mantener las dependencias existentes y no alterar el esquema MySQL durante esta etapa.
+
+### 4. Pruebas y correcciones
+
+Se ejecutó la compilación y la prueba específica desde el directorio api:
+
+```powershell
+.\mvnw.cmd compile
+.\mvnw.cmd "-Dtest=GlobalExceptionHandlerTest" test
+```
+
+En la primera ejecución hubo seis errores porque las excepciones no se transformaban en respuestas HTTP. Según el responsable, se corrigió la anotación @RestController por @RestControllerAdvice. La versión publicada del test usa standaloneSetup con el manejador registrado explícitamente.
+
+Resultado reportado el 27/11/2026 a las 12:17:
+
+```text
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Se comprobaron el código HTTP, el campo status y el mensaje detail para las seis excepciones. No se ejecutaron todavía los 18 casos REST del sistema completo ni se probó Java contra Python. La evidencia del resultado debe conservarse junto con las demás pruebas.
+
+### 5. Impacto e integración
+
+Los diez archivos se verificaron en GitHub, rama develop. Eduardo puede usar las interfaces y ambos compañeros pueden utilizar las excepciones compartidas; todavía necesitan acordar sus contratos definitivos y coordinar la base de entidades y repositorios. No se agregaron dependencias ni se modificaron MySQL, los proveedores Python o los WSDL durante esta etapa.
+
+Se publicó también el [diagrama general de arquitectura](DIAGRAMAS.md), que distingue componentes desarrollados, entorno configurado y comunicación pendiente.
+
+### 6. Siguientes actividades
+
+- [x] Crear interfaces Java y excepciones compartidas.
+- [x] Implementar y probar GlobalExceptionHandler.
+- [x] Integrar los diez archivos en develop.
+- [ ] Revisar el pom.xml y configurar Maven/wsimport para Java 21.
+- [ ] Generar clientes SOAP e implementar adaptadores.
+- [ ] Traducir SOAP Faults y errores de conexión.
+- [ ] Incorporar el tratamiento de errores automáticos de validación.
+- [ ] Implementar GET /api/v1/divisas, OpenAPI y pruebas de integración.
+- [ ] Consolidar evidencias y revisar los acuerdos pendientes con el equipo.
