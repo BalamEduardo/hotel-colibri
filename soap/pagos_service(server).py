@@ -56,3 +56,43 @@ class pagos_service(ServiceBase):
         
         return folio
     
+    @rpc(String, String, String, _returns=String)
+    def emitirFactura(ctx, folioPago, rfc, razonSocial):
+        if folioPago not in pagos:
+            raise Fault(
+                faultcode="Client.PagoInexistente",
+                faultstring="Pago inexistente"
+            )
+        if pagos[folioPago]["estado"] != "APROBADO":
+            raise Fault(
+                faultcode="Client.PagoNoFacturable",
+                faultstring="Pago no facturable"
+            )
+        if not patron_rfc.match(rfc):
+            raise Fault(
+                faultcode="Client.RfcInvalido",
+                faultstring="RFC invalido"
+            )
+        if pagos[folioPago]["factura"] is not None:
+            raise Fault(
+                faultcode="Client.FacturaDuplicada",
+                faultstring="Factura duplicada"
+            )
+        global contador_facturas
+        contador_facturas = contador_facturas + 1
+        folio_factura = "FAC-" + str(contador_facturas).zfill(6)
+        pagos[folioPago]["factura"] = folio_factura
+        return folio_factura
+application = Application(
+    [PagosService],
+    tns="http://hotelcolibri.mx/pagos",
+    name="Pagos",
+    in_protocol=Soap11(validator="lxml"),
+    out_protocol=Soap11()
+)
+wsgi_application = WsgiApplication(application)
+if __name__ == "__main__":
+    server = make_server("localhost", 8002, wsgi_application)
+    print("Servicio de pagos funcionando en 8002")
+    print("WSDL en http://localhost:8002/?wsdl")
+    server.serve_forever()
