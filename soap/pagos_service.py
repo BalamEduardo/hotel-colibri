@@ -83,6 +83,7 @@ class pagos_service(ServiceBase):
         folio_factura = "FAC-" + str(contador_facturas).zfill(6)
         pagos[folioPago]["factura"] = folio_factura
         return folio_factura
+    
 application = Application(
     [PagosService],
     tns="http://hotelcolibri.mx/pagos",
