@@ -59,5 +59,4 @@ En desarrollo.
 
 ## Uso de inteligencia artificial
 
-Se utiliza ChatGPT como herramienta de apoyo para el
-aprendizaje, comprensión de conceptos y resolución de errores.
+Se utiliza ChatGPT como herramienta de apoyo para el aprendizaje, comprensión de conceptos y resolución de errores.
