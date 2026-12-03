@@ -239,3 +239,44 @@ Se publicó un diagrama general provisional de arquitectura y posteriormente se 
 - [ ] Incorporar el tratamiento de errores automáticos de validación.
 - [ ] Implementar GET /api/v1/divisas, OpenAPI y pruebas de integración.
 - [ ] Consolidar evidencias y revisar los acuerdos pendientes con el equipo.
+
+---
+
+## 3 de diciembre de 2026 — Refactorización de los servicios SOAP
+
+**Responsable de las actividades registradas:** Balam.
+
+### 1. Contexto y recuperación
+
+Se detectó que `soap/pagos_service.py` en develop había sido sustituido por una implementación incompleta, incompatible con el WSDL almacenado. Se recuperó la versión original de feature/soap-pagos mediante el commit `fc53d14`, sin modificar los demás módulos ni reescribir el historial.
+
+Tras la revisión del profesor, se decidió mejorar la implementación interna de ambos proveedores, manteniendo la separación entre lógica de negocio y exposición SOAP, valorada positivamente durante la revisión.
+
+### 2. Cambios y justificaciones
+
+| Cambio | Justificación |
+|---|---|
+| Sustituir contadores enteros y global por itertools.count(1) y next() | Generar folios consecutivos sin reasignar variables globales ni depender del número de registros. |
+| Extraer validar_monto() en ambos proveedores | Hacer explícita la validación y facilitar su reutilización. Se mantiene una función local en cada servicio, sin introducir una dependencia compartida. |
+| Sustituir comprobar_folio() por obtener_pago() | Centralizar la búsqueda y validación; devolver el registro original para consultar o modificar sus datos sin repetir accesos al diccionario. |
+| Conservar el retorno decimal de convertir() | Respetar el contrato SOAP estandarizado y la interfaz Java BigDecimal. La moneda se incorporará en la representación REST de cotizaciones mediante priceCurrency. |
+
+Los diccionarios y los iteradores siguen siendo estado en memoria; reiniciar el proceso pierde los registros y reinicia las secuencias. La refactorización no incorpora persistencia ni resuelve la coordinación entre múltiples procesos concurrentes.
+
+### 3. Pruebas y verificación
+
+El responsable confirmó pruebas de generación de folios y regresión en Postman para pagos y divisas, incluyendo duplicados, consulta, facturación, reembolso, pagos inexistentes, montos inválidos y conversiones. Se reportó git diff --check sin incidencias. Los archivos WSDL no presentan cambios en la refactorización y se verificó que sus contenidos en develop coinciden con las ramas SOAP originales.
+
+La rama refactor/soap-services modificó exclusivamente los dos archivos Python (32 inserciones y 27 eliminaciones), sin cambiar los demás módulos, dependencias ni contratos.
+
+### 4. Integración
+
+- Commit de refactorización: `853b44b`.
+- Integración en develop: `6f49078`, verificada en GitHub.
+
+### 5. Pendientes
+
+- Incorporar las unidades monetarias en las cotizaciones REST, coordinando el cambio con Eduardo.
+- Configurar Maven/wsimport y generar las clases Java desde los WSDL.
+- Implementar adaptadores, traducción de errores SOAP, endpoint REST de divisas y OpenAPI.
+- Realizar las pruebas de integración Java-Python y consolidar evidencias.
