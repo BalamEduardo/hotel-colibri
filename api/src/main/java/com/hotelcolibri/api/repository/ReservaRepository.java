@@ -10,7 +10,7 @@ import com.hotelcolibri.api.model.Reserva;
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     List<Reserva> findByEstado(EstadoReserva estado);
-    List<Reserva> findByHuespedID(Long huespedId);
+    List<Reserva> findByHuesped_Id(Long huespedId);
     boolean existsByHabitacionId(Long habitacionId);
 
 }
