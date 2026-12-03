@@ -280,3 +280,131 @@ La rama refactor/soap-services modificó exclusivamente los dos archivos Python 
 - Configurar Maven/wsimport y generar las clases Java desde los WSDL.
 - Implementar adaptadores, traducción de errores SOAP, endpoint REST de divisas y OpenAPI.
 - Realizar las pruebas de integración Java-Python y consolidar evidencias.
+
+---
+
+## 3 de diciembre de 2026 — Integración Java-SOAP-REST y cierre de infraestructura
+
+**Responsable de las actividades registradas:** Balam.
+
+### 1. Objetivo y resultado
+
+Integrar los servicios SOAP de Python con Spring Boot, dejar disponibles los clientes internos para el módulo de reservas y centralizar la traducción de errores a HTTP. La implementación se incorporó a develop mediante el Pull Request #4.
+
+### 2. PRIORIDAD PARA EDUARDO: unidades monetarias en cotizaciones y pagos
+
+> [!IMPORTANT]
+> **Observación del profesor pendiente de resolver en la capa REST de reservas.** Una cantidad monetaria aislada no identifica su unidad: el consumidor debe saber si el monto corresponde a MXN, USD, EUR o CAD. Eduardo debe incorporar y verificar esta información al implementar la cotización y la composición del pago. No dar este punto por terminado hasta comprobar las respuestas REST.
+
+La observación ya se había registrado durante la refactorización SOAP. La solución propuesta conserva el contrato existente: `convertir(monto, origen, destino)` retorna un decimal en SOAP y BigDecimal en Java. El destino de la conversión se conoce por el parámetro de entrada. No es necesario cambiar unilateralmente el WSDL ni devolver un número como texto con el símbolo de moneda.
+
+**Acciones para Eduardo, en coordinación con Balam:**
+
+- En `GET /api/v1/reservas/{id}/cotizacion?moneda=USD`, incluir explícitamente el monto y su moneda en la respuesta; en la representación JSON-LD propuesta, utilizar `PriceSpecification`, `price` y `priceCurrency`.
+- Conservar el total de la reserva en MXN. Para cotizar o pagar en otra moneda, utilizar `DivisasClient.convertir(totalMxn, "MXN", moneda)`; mantener BigDecimal y no volver a convertir ni redondear innecesariamente el resultado.
+- Normalizar y validar la moneda solicitada (MXN, USD, EUR, CAD). Usar la misma moneda validada para la conversión, la autorización mediante PagosClient y la respuesta REST.
+- En un pago aprobado, almacenar el folio, la moneda efectivamente pagada y el monto pagado, sin confundirlos con totalMxn. Si falla la conversión o la autorización, no confirmar la reserva.
+- En las representaciones de reserva, distinguir la moneda del total base (MXN) de la moneda del pago; acordar los nombres definitivos de los campos y documentarlos en OpenAPI.
+- Comprobar con Postman las cuatro monedas y el rechazo de una moneda no soportada (400), así como la consistencia del monto y moneda de la autorización.
+
+Ejemplo propuesto de cotización JSON-LD para una reserva de 5400 MXN:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "PriceSpecification",
+  "price": 300.00,
+  "priceCurrency": "USD"
+}
+```
+
+| Moneda solicitada | Monto esperado |
+|---|---:|
+| MXN | 5400.00 |
+| USD | 300.00 |
+| EUR | 257.14 |
+| CAD | 415.38 |
+
+Son valores esperados con las tasas fijas actuales, no resultados de pruebas REST de reservas ya realizadas. La conversión Java-Python sí fue comprobada. Si el profesor requiere que la unidad forme parte del retorno SOAP y no solamente de la representación REST, deberá acordarse y verificarse el cambio de contrato antes de regenerar clientes. No se ha modificado ese retorno ni se ha confirmado la aprobación del profesor de esta solución.
+
+### 3. Implementación y decisiones técnicas
+
+| Componente | Trabajo integrado |
+|---|---|
+| pom.xml | Metro JAX-WS 4.0.4, plugin jaxws-maven-plugin con dos ejecuciones wsimport en generate-sources; Springdoc OpenAPI 3.2.1. Se conservó la dependencia de validación. |
+| WSDL | Se eliminó exclusivamente el espacio anterior a la declaración XML de divisas.wsdl que impedía su procesamiento. No cambió el contrato funcional. |
+| SoapClientFactory | Componente Spring que crea clientes generados para divisas y pagos, configura su endpoint y tiempos de espera mediante BindingProvider. |
+| DivisasSoapAdapter / PagosSoapAdapter | Implementan las interfaces existentes DivisasClient y PagosClient. Los servicios de negocio no necesitan importar clases generadas ni construir XML. |
+| SoapExecutor | Centraliza la ejecución, traducción de Faults conocidos, detección de respuestas nulas, Faults sin código y errores de conexión. |
+| GlobalExceptionHandler | Nombres de métodos descriptivos; conserva las seis excepciones compartidas y añade tratamiento de JSON inválido, validación de cuerpos y parámetros, tipos incorrectos y parámetros ausentes. |
+| DivisasController | GET /api/v1/divisas, con inyección de DivisasClient y documentación de respuestas 200, 502 y 503. |
+| ApiApplication / application.properties | Metadatos OpenAPI, Swagger UI, endpoints SOAP configurables y tiempos de conexión de 3000 ms y solicitud de 5000 ms. |
+| README.md | Guía de instalación, arranque, servicios y reproducción de pruebas; sin resultados parciales ni entregables inexistentes. |
+
+Los clientes se generan en paquetes separados `com.hotelcolibri.api.soap.generated.divisas` y `com.hotelcolibri.api.soap.generated.pagos`. Los archivos generados en target no se versionan. Las seis clases de excepción conservan su diseño mínimo: identifican el tipo de error y el manejador determina la respuesta HTTP.
+
+### 4. Mapeo de errores implementado
+
+| HTTP | Causas SOAP traducidas |
+|---|---|
+| 400 | MonedaNoSoportada, MontoInvalido, RfcInvalido |
+| 404 | PagoInexistente |
+| 409 | PagoDuplicado, FacturaDuplicada, PagoYaReembolsado, PagoNoFacturable |
+| 422 | PagoRechazado, TokenInvalido |
+| 502 | Fault desconocido o sin código, respuesta nula u otro WebServiceException no identificado como error de conexión |
+| 503 | Error de conexión, timeout de socket o host desconocido detectado en la cadena de causas |
+
+El manejador REST también devuelve Problem Details para las validaciones automáticas cubiertas. Se comprobó el tipo de contenido application/problem+json en el 503 real. No se afirma cobertura de todos los errores posibles del framework ni de todas las fallas distribuidas.
+
+### 5. Pruebas y evidencias
+
+Ejecución conjunta reportada el 03/12/2026 a las 17:28:15, con ambos proveedores Python en ejecución:
+
+```powershell
+.\mvnw.cmd "-Dtest=DivisasSoapIT,PagosSoapIT,ServicioNoDisponibleIT,SoapExecutorTest,GlobalExceptionHandlerTest,DivisasControllerTest" test
+```
+
+| Clase de prueba | Casos exitosos |
+|---|---:|
+| DivisasSoapIT | 5 |
+| PagosSoapIT | 9 |
+| ServicioNoDisponibleIT | 2 |
+| SoapExecutorTest | 4 |
+| GlobalExceptionHandlerTest | 11 |
+| DivisasControllerTest | 3 |
+| **Total** | **34** |
+
+```text
+Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Las pruebas de indisponibilidad apuntan a puertos locales libres (19991 y 19992), de modo que no es necesario detener los proveedores reales. Las pruebas de controlador y manejador usan MockMvc; los fallos inesperados se simulan en pruebas unitarias. Se revisaron también HTTP 200 con las cuatro monedas, HTTP 503 al detener divisas y Swagger UI en una ejecución local.
+
+Las advertencias de Mockito por carga dinámica del agente Java y de Git por LF/CRLF no impidieron la ejecución ni el commit. Las 34 pruebas no equivalen a los 18 casos funcionales REST del enunciado. Queda pendiente comprobar específicamente el vencimiento real de tiempos de espera ante un servicio lento, los casos adicionales no cubiertos y consolidar las evidencias Postman.
+
+### 6. Incidencias y correcciones
+
+- MySQL no estaba iniciado en el entorno local; se inició el servicio y se configuraron las credenciales mediante DB_USERNAME y DB_PASSWORD.
+- Spring Data JPA no pudo crear la consulta derivada findByHuespedID, porque Huesped tiene la propiedad id. Se corrigió por findByHuesped_Id en ReservaRepository.java, en un commit separado dentro del mismo PR, para desbloquear el arranque. Eduardo debe conservar esa corrección al actualizar su rama.
+- Se restauró package-info.java, se eliminaron cambios cosméticos del WSDL y POM, se protegió SoapExecutor ante códigos de Fault nulos y se renombraron los manejadores.
+- Al cambiar de rama, Windows impidió reemplazar divisas.wsdl (unlink failed). No hubo pérdida de trabajo: se comprobó que el archivo local era idéntico al de origin/develop, se preparó ese archivo con git add y se realizó git merge --ff-only origin/develop sin crear otro commit. La copia local quedó limpia y sincronizada.
+- Se ejecutó clean spring-boot:run desde develop; el registro compartido muestra BUILD SUCCESS y cierre ordenado de Hikari. Falta conservar las líneas de arranque de Tomcat y ApiApplication como evidencia explícita.
+
+### 7. Integración y coordinación
+
+| Commit | Cambio |
+|---|---|
+| 9ed4960 | Integración SOAP, REST, OpenAPI y pruebas. |
+| 9d63695 | Corrección de consulta de reservas por identificador de huésped. |
+| 0bbfc93 | Merge del Pull Request #4 hacia develop. |
+
+Ambos adaptadores, el manejo de errores y el endpoint de divisas están disponibles en develop. Eduardo debe inyectar DivisasClient y PagosClient en su servicio de reservas; no duplicar clientes, proveedores ni lógica de conversión. Mafer puede reutilizar las excepciones y el manejo de validaciones. Los compañeros deben incorporar develop en sus ramas de trabajo, preservando sus cambios.
+
+### 8. Próximas actividades
+
+- [ ] **Eduardo: incorporar y comprobar las unidades monetarias en cotización y pago REST (prioridad alta, sección 2).**
+- [ ] Revisar integración de habitaciones, huéspedes, reservas y composición SOAP.
+- [ ] Ejecutar los 18 casos REST del enunciado, incluyendo cotizaciones, pagos, cancelación, facturación, JSON-LD y caída de servicios.
+- [ ] Consolidar colección Postman, evidencias y documento final de arquitectura.
+- [ ] Revisar contribuciones, acuerdos pendientes y publicación final en main.
