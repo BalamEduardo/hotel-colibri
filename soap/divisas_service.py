@@ -44,13 +44,16 @@ def obtenerTipoCambio(origen, destino):
         rounding=ROUND_HALF_UP
     )
 
-def convertir(monto, origen, destino):
-
+def validar_monto(monto):
     if monto <= 0:
         raise Fault(
-            faultcode = "Client.MontoInvalido",
-            faultstring = "Monto Invalido"
+            faultcode="Client.MontoInvalido",
+            faultstring="Monto Invalido"
         )
+
+def convertir(monto, origen, destino):
+
+    validar_monto(monto)
 
     origen = validar_moneda(origen)
     destino = validar_moneda(destino)

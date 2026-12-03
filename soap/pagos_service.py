@@ -4,6 +4,7 @@ from spyne import (Application,ServiceBase,rpc,Unicode,Boolean,Decimal as SpyneD
 from spyne.protocol.soap import Soap11
 from spyne.server.wsgi import WsgiApplication
 from wsgiref.simple_server import make_server
+from itertools import count
 
 monedas_soportadas = {"MXN", "USD", "EUR", "CAD"}
 tokens_validos = {"tok_aprobada", "tok_rechazada", "tok_fondos_insuficientes"}
@@ -11,17 +12,20 @@ tokens_validos = {"tok_aprobada", "tok_rechazada", "tok_fondos_insuficientes"}
 pagos = {}
 facturas = {}
 
-contador_pagos = 0
-contador_facturas = 0
+contador_pagos = count(1)
+contador_facturas = count(1)
 
-
-def autorizarPago(referencia, monto, moneda, tokenTarjeta):
-
+def validar_monto(monto):
     if monto <= 0:
         raise Fault(
             faultcode="Client.MontoInvalido",
             faultstring="Monto Invalido"
         )
+
+
+def autorizarPago(referencia, monto, moneda, tokenTarjeta):
+
+    validar_monto(monto)
 
     moneda_normalizada = moneda.strip().upper()
 
@@ -49,10 +53,7 @@ def autorizarPago(referencia, monto, moneda, tokenTarjeta):
                 faultstring="Pago duplicado"
             )
 
-    global contador_pagos
-    contador_pagos += 1
-
-    folio = f"PAG-{contador_pagos:06d}"
+    folio = f"PAG-{next(contador_pagos):06d}"
 
     pagos[folio] = {
         "referencia": referencia,
@@ -64,31 +65,34 @@ def autorizarPago(referencia, monto, moneda, tokenTarjeta):
 
     return folio
 
-def comprobar_folio(folioPago):
-    if folioPago not in pagos:
+def obtener_pago(folioPago):
+    pago = pagos.get(folioPago)
+
+    if pago is None:
         raise Fault(
             faultcode = "Client.PagoInexistente",
             faultstring = "Pago inexistente"
         )
+    return pago
 
 def consultarPago(folioPago):
 
-    comprobar_folio(folioPago)
+    pago = obtener_pago(folioPago)
 
-    return pagos[folioPago]["estado"]
+    return pago["estado"]
 
 
 def reembolsarPago(folioPago):
 
-    comprobar_folio(folioPago)
+    pago = obtener_pago(folioPago)
 
-    if pagos[folioPago]["estado"] == "REEMBOLSADO":
+    if pago["estado"] == "REEMBOLSADO":
         raise Fault(
             faultcode = "Client.PagoYaReembolsado",
             faultstring = "Pago ya reembolsado"
         )
 
-    pagos[folioPago]["estado"] = "REEMBOLSADO"
+    pago["estado"] = "REEMBOLSADO"
 
     return True
 
@@ -98,9 +102,9 @@ def emitirFactura(folioPago, rfc, razonSocial):
     rfc_normalizado = rfc.strip().upper()
     patron_rfc = r"[A-Z]{3,4}[0-9]{6}[A-Z0-9]{3}"
 
-    comprobar_folio(folioPago)
+    pago = obtener_pago(folioPago)
 
-    if pagos[folioPago]["estado"] != "APROBADO":
+    if pago["estado"] != "APROBADO":
         raise Fault(
             faultcode = "Client.PagoNoFacturable",
             faultstring = "Pago No Facturable"
@@ -112,16 +116,14 @@ def emitirFactura(folioPago, rfc, razonSocial):
             faultstring="RFC invalido"
         )
 
-    if pagos[folioPago]["folio_factura"] is not None:
+    if pago["folio_factura"] is not None:
         raise Fault(
             faultcode="Client.FacturaDuplicada",
             faultstring="Factura duplicada"
         )
 
-    global contador_facturas
-    contador_facturas += 1
 
-    folio = f"FAC-{contador_facturas:06d}"
+    folio = f"FAC-{next(contador_facturas):06d}"
 
     facturas[folio] = {
         "folio_pago": folioPago,
@@ -129,7 +131,7 @@ def emitirFactura(folioPago, rfc, razonSocial):
         "razon_social": razonSocial
     }
 
-    pagos[folioPago]["folio_factura"] = folio
+    pago["folio_factura"] = folio
 
     return folio
 
