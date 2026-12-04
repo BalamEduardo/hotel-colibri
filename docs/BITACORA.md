@@ -532,3 +532,28 @@ El commit `0c543d9` publicó tests/regresion_hotel_colibri.py y docs/evidencias/
 La implementación integrada cumple los 18 casos de aceptación verificados. No se ejecutaron pruebas específicas de concurrencia ni de recuperación ante un fallo de MySQL posterior a una operación SOAP exitosa. Los pagos son simulados y sus registros se pierden al reiniciar el proveedor; no existen transacciones distribuidas ni compensación automática ante un fallo de persistencia posterior a una autorización.
 
 El README definitivo se publicó en la rama de integración. Queda pendiente incorporar el PDF de arquitectura y diseño, revisar colectivamente las decisiones, publicar la versión de entrega y realizar la defensa. Por decisión comunicada por Balam, BITACORA.md y ACUERDOS.md se conservan como documentación interna de develop y no formarán parte del árbol final de main.
+
+---
+
+## 4 de diciembre de 2026 — Revisión de calidad y regresión final
+
+**Responsable del registro:** Balam.
+
+Antes de cerrar la implementación se efectuó una revisión independiente asistida por IA contra el enunciado. Se seleccionaron mejoras concretas de bajo impacto sobre los contratos y se aplicaron en `refactor/revision-final`, commit `5c0eccd`, a partir de `integration/entrega-final`.
+
+| Cambio | Justificación |
+|---|---|
+| Validación de importe y moneda en DivisasSoapAdapter | Rechazar respuestas SOAP incoherentes con 502 y tolerar la ausencia del campo opcional monedaDestino. |
+| Manejo selectivo de integridad MySQL (1062) | Traducir duplicados a 409 sin clasificar otras violaciones como conflictos. |
+| CrearHabitacionRequest y HuespedRequest | Separar contratos de entrada y entidades JPA, preservando los campos y validaciones. |
+| Nomenclatura camelCase en Reserva y limpieza de código sin uso | Mejorar legibilidad sin cambiar columnas ni relaciones de MySQL. |
+| OpenAPI y mensajes específicos de validación | Mejorar descubribilidad y claridad de respuestas HTTP. |
+| Pruebas adicionales y EXPECTED_COMMIT opcional en el script de regresión | Comprobar los cambios y reproducir pruebas en versiones identificadas. |
+
+No se modificaron los WSDL, las dependencias, las reglas de negocio, los bloqueos ni las representaciones JSON-LD. La revisión del código publicado confirmó los cambios principales.
+
+Resultados reportados de Maven: 32/32 pruebas de clean test y 16/16 de integración SOAP seleccionadas explícitamente. La regresión de aceptación del 04/12, entre las 03:45:24 y 03:45:25 (UTC-06:00), registró 28 peticiones y 18/18 casos aprobados sobre `5c0eccd1cc1e309061f7f77f464fa2214ba191f6`. Se revisó el JSON completo, incluyendo importes, estados, HTTP 503 y reembolso confirmado por SOAP. La evidencia nueva se conserva por separado en docs/evidencias/regresion-final/resultados.json; la histórica no se sustituye. Los registros Maven se reportaron por el responsable de la ejecución, no se volvieron a ejecutar durante esta revisión.
+
+Limitaciones: la compatibilidad con un proveedor que omita monedaDestino se probó mediante mocks, no mediante otro proveedor real; una conversión positiva que redondee a cero puede producir 502. No se realizaron pruebas reales de colisiones concurrentes de unicidad ni de recuperación distribuida. Se conserva la base original y se utilizó un esquema aislado según el registro de ejecución.
+
+El cierre técnico queda sujeto a la publicación de la evidencia, integración de ramas y revisión documental final. Se mantienen pendientes el PDF y la revisión colectiva de decisiones internas.
