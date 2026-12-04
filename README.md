@@ -140,7 +140,7 @@ Los clientes SOAP se generan automáticamente mediante wsimport durante la compi
 
 - listarMonedas
 - obtenerTipoCambio
-- convertir
+- convertir: devuelve `convertirResult` (decimal con dos decimales) y `monedaDestino` (código de moneda de destino).
 
 ### Pagos y facturación
 
@@ -153,13 +153,36 @@ Los clientes SOAP se generan automáticamente mediante wsimport durante la compi
 
 Las pruebas de los servicios SOAP y la API REST se realizan mediante Postman.
 
+### Pruebas directas SOAP en Postman
+
+Importar las colecciones JSON v2.1:
+
+- [DivisasService](docs/DivisasService.postman_collection.json), variable `DivisasBaseUrl` = `http://localhost:8001`.
+- [PagosService](docs/PagosService.postman_collection.json), variable `PagosBaseUrl` = `http://localhost:8002`.
+
+Con los dos proveedores Python activos:
+
+1. En DivisasService, ejecutar `listarMonedas`, `obtenerTipoCambio` y `convertir`. Se pueden consultar los ejemplos guardados de resultados exitosos y SOAP Faults.
+2. En PagosService, ejecutar `autorizarPago` con una referencia nueva, monto positivo, moneda soportada y `tok_aprobada`.
+3. Copiar el folio de pago recibido en la variable de colección `FolioPago`.
+4. Ejecutar `consultarPago`, `emitirFactura`, `reembolsarPago` y nuevamente `consultarPago`, en ese orden. Para repetir el flujo, crear otro pago y actualizar la variable.
+5. Para comprobar errores, usar los parámetros de los ejemplos guardados y preparar el estado correspondiente (por ejemplo, repetir una operación que ya se realizó). Los ejemplos son respuestas guardadas, no pruebas automatizadas.
+
+Los folios de los ejemplos son históricos. Al reiniciar el proveedor de pagos se pierde su estado, de modo que hay que autorizar un nuevo pago. Los SOAP Faults de negocio se reciben con HTTP 500 en las llamadas directas; la API REST realiza su propia traducción de errores.
+
+Capturas: [divisas](docs/evidencias/soap-divisas/) y [pagos](docs/evidencias/soap-pagos/).
+
+### Pruebas automatizadas Java
+
 El proyecto también incluye pruebas automatizadas con JUnit, Mockito y MockMvc.
 
 Para ejecutar las pruebas de integración SOAP y de manejo de errores, mantener ambos servicios Python en ejecución y utilizar el siguiente comando desde la carpeta `api`:
 
 ```powershell
-.\mvnw.cmd "-Dtest=DivisasSoapIT,PagosSoapIT,ServicioNoDisponibleIT,SoapExecutorTest,GlobalExceptionHandlerTest,DivisasControllerTest" test
+.\mvnw.cmd clean "-Dtest=DivisasSoapIT,PagosSoapIT,ServicioNoDisponibleIT,SoapExecutorTest,GlobalExceptionHandlerTest,DivisasControllerTest" test
 ```
+
+Los puertos locales 19991 y 19992 deben estar libres para las pruebas de indisponibilidad. Estas pruebas de infraestructura no sustituyen las pruebas funcionales REST del sistema completo.
 
 ## Consideraciones
 

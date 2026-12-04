@@ -1,7 +1,7 @@
 # Hotel Colibrí — Acuerdos internos de desarrollo
 
-**Versión:** 0.4 · **Fecha:** 03/12/2026  
-**Equipo:** Balam, Eduardo y Mafer  
+**Versión:** 0.5 · **Fecha:** 03/12/2026
+**Equipo:** Balam, Eduardo y Mafer
 **Estado:** propuesta revisada por Balam, pendiente de revisión y aprobación colectiva. La infraestructura SOAP y Java está implementada e integrada en develop (PR #4). Se actualiza el estado técnico con base en el código publicado y las pruebas locales reportadas; las asignaciones y propuestas no se consideran aprobadas colectivamente por esta actualización.
 
 > Guía interna de coordinación. No sustituye el enunciado oficial ni el PDF de arquitectura y diseño que entregaremos. Los requisitos del profesor tienen prioridad. Las decisiones propias aquí descritas son propuestas hasta su aprobación colectiva. Las funcionalidades implementadas se identifican expresamente y su avance se registra en [BITACORA.md](BITACORA.md).
@@ -66,11 +66,13 @@ Dependencias integradas: Spring Web MVC, Spring Data JPA, MySQL Connector/J, Spr
 
 **Realizado e integrado en develop:** servicios Python de divisas, pagos y facturación; tres y cuatro operaciones respectivamente; validaciones, SOAP Faults, ambos WSDL y pruebas directas en Postman. Refactorización de proveedores (PR #3) y generación automática de clientes Java con Metro/wsimport, SoapClientFactory, DivisasSoapAdapter, PagosSoapAdapter, SoapExecutor, configuración de endpoints y timeouts, seis excepciones compartidas, GlobalExceptionHandler con validaciones REST, GET /api/v1/divisas y OpenAPI/Swagger (PR #4). Se reportaron 34 pruebas automatizadas exitosas en una ejecución conjunta, además de respuestas HTTP 200 y 503 comprobadas localmente. Véase [BITACORA.md](BITACORA.md).
 
+**Corrección local del 03/12:** contrato de convertir ampliado con monedaDestino, adaptador Java compatible, 24 capturas SOAP y 24 ejemplos revisados. Regresión limpia de 34 pruebas superada a las 20:30:22, antes de incorporar el commit de habitaciones y huéspedes. Pendiente publicar y repetir las pruebas tras esa integración.
+
 **Pendiente:**
 
 - Acompañar la integración de los módulos de negocio con los clientes internos.
 - Revisar con Eduardo las unidades monetarias en las cotizaciones y pagos REST (prioridad alta, sección 17 y bitácora).
-- Comprobar específicamente el vencimiento real de timeouts, consolidar evidencias y participar en las pruebas REST completas.
+- Comprobar específicamente el vencimiento real de timeouts, consolidar evidencias REST y participar en las pruebas REST completas. Las 24 evidencias SOAP ya se generaron; falta verificar la exportación final de pagos y publicar los archivos.
 - Completar la documentación final de arquitectura y la revisión colectiva.
 
 **Archivos:** soap/, api/pom.xml, api/src/main/resources/wsdl/, api/src/main/resources/application.properties, ApiApplication.java, paquetes Java soap/ y exception/, controller/DivisasController.java y sus pruebas. Los cambios de contratos o configuración se coordinan con los afectados.
@@ -85,7 +87,7 @@ No implementa la lógica de reservas ni el CRUD de habitaciones y huéspedes. Ed
 - Implementar GET /api/v1/habitaciones/disponibles aunque la URI pertenezca a habitaciones. Coordinar con Mafer para no duplicar rutas.
 - Implementar cotización, pago, facturación, cancelación, solicitud de reembolso, check-in y check-out.
 - Consumir DivisasClient y PagosClient, ya disponibles en develop mediante inyección de dependencias, sin duplicar proveedores Python, clientes generados ni adaptadores.
-- **Prioridad alta: identificar explícitamente la unidad monetaria de cada monto en cotizaciones y pagos REST.** Mantener totalMxn, usar la moneda validada y el monto convertido en la autorización, guardar monto y moneda pagados, y representar cotizaciones mediante price y priceCurrency en JSON-LD. Véase la observación del profesor y los ejemplos en [BITACORA.md](BITACORA.md). Esta solución permanece pendiente de comprobación y revisión con el profesor si exige un cambio del contrato SOAP.
+- **Prioridad alta: identificar explícitamente la unidad monetaria de cada monto en cotizaciones y pagos REST.** Mantener totalMxn, usar la moneda validada y el monto convertido en la autorización, guardar monto y moneda pagados, y representar cotizaciones mediante price y priceCurrency en JSON-LD. Véase la observación del profesor y los ejemplos en [BITACORA.md](BITACORA.md). El profesor aclaró que la moneda también debe figurar en SOAP; la corrección se comprobó localmente y no cambia la firma interna de DivisasClient. La representación REST continúa pendiente de implementación y verificación.
 - Conservar la corrección findByHuesped_Id de ReservaRepository al incorporar develop.
 - Implementar DTOs, controladores, servicios y JSON-LD de reservas y cotizaciones.
 - Probar sus reglas, endpoints y composición; documentar fallas e inconsistencias con Balam.
@@ -93,6 +95,8 @@ No implementa la lógica de reservas ni el CRUD de habitaciones y huéspedes. Ed
 **Archivos:** clases del módulo de reservas distribuidas en model/, repository/, service/, controller/ y dto/ según la estructura actual por capas. **Dependencias:** modelos y repositorios de habitaciones y huéspedes, interfaces SOAP y excepciones comunes. Coordina las consultas que requiera Mafer.
 
 ### 4.3. Mafer — Habitaciones, huéspedes y evidencias
+
+**Avance registrado:** commit `49c8bd7` en develop, con controladores, repositorios, servicios, DTO de activación y datos iniciales. Incorporado localmente sin conflictos; pendiente verificar sus funcionalidades y contratos en ejecución.
 
 - Implementar Habitacion, TipoHabitacion, HabitacionRepository, Huesped y HuespedRepository.
 - Implementar servicios, controladores y DTOs de habitaciones y huéspedes.
@@ -208,7 +212,7 @@ Ejemplo de nombres: Habitacion, HabitacionRepository, HabitacionService, Habitac
 
 Relaciones: Reserva → Habitacion y Reserva → Huesped, ambas ManyToOne. Propuesta: identificadores autogenerados, estados y tipos como texto en MySQL, campos de pago y factura inicialmente nulos, capacidad y precio positivos, habitación activa inicialmente. Pendiente: acordar nombres exactos de columnas, restricciones, precisión decimal, anotaciones y validación de cada campo.
 
-TipoHabitacion: SENCILLA, DOBLE, SUITE.  
+TipoHabitacion: SENCILLA, DOBLE, SUITE.
 EstadoReserva: PENDIENTE, CONFIRMADA, EN_CURSO, FINALIZADA, CANCELADA.
 
 Datos iniciales obligatorios:
@@ -271,9 +275,11 @@ Se conservan operaciones, parámetros, tipos, namespaces, puertos y Faults del e
 |---|---|---|---|
 | listarMonedas | — | Array(Unicode) | — |
 | obtenerTipoCambio | origen, destino: string | decimal, 6 decimales | MonedaNoSoportada |
-| convertir | monto: decimal; origen, destino: string | decimal, 2 decimales | MonedaNoSoportada, MontoInvalido |
+| convertir | monto: decimal; origen, destino: string | convertirResult: decimal (2 decimales); monedaDestino: string | MonedaNoSoportada, MontoInvalido |
 
 Tasas MXN por unidad: MXN=1, USD=18, EUR=21, CAD=13. Tipo de cambio = tasa origen / tasa destino. Conversión = monto × tasa origen / tasa destino, sin redondeos intermedios. Usar Decimal y ROUND_HALF_UP. Ejemplo: 5400 MXN = 300.00 USD = 257.14 EUR = 415.38 CAD.
+
+El retorno de `convertir` se amplió por solicitud del profesor: el WSDL y el proveedor exponen dos campos independientes (`convertirResult` y `monedaDestino`). La moneda es el código normalizado de destino. La corrección está comprobada localmente y pendiente de publicar al redactar esta actualización. Las otras operaciones conservan su contrato.
 
 ### Pagos y facturación
 
@@ -310,7 +316,7 @@ public interface PagosClient {
 }
 ```
 
-Las dos interfaces mantienen las firmas mostradas. DivisasSoapAdapter y PagosSoapAdapter las implementan y se registran como componentes Spring. SoapClientFactory crea los clientes generados desde WSDL y configura los endpoints; SoapExecutor traduce los errores. Todo está integrado en develop. Eduardo debe inyectar las interfaces en su servicio de reservas; no necesita construir proxies ni utilizar directamente las clases generadas. La revisión colectiva de contratos sigue pendiente.
+Las dos interfaces mantienen las firmas mostradas. El adaptador de divisas actualizado consume el monto y la moneda mediante dos Holder de JAX-WS; devuelve el BigDecimal al consumidor interno. La moneda se recibe, pero no se valida en el adaptador. Los servicios de reservas deben seguir utilizando la moneda validada de la solicitud para componer la respuesta y el pago. DivisasSoapAdapter y PagosSoapAdapter las implementan y se registran como componentes Spring. SoapClientFactory crea los clientes generados desde WSDL y configura los endpoints; SoapExecutor traduce los errores. Todo está integrado en develop. Eduardo debe inyectar las interfaces en su servicio de reservas; no necesita construir proxies ni utilizar directamente las clases generadas. La revisión colectiva de contratos sigue pendiente.
 
 ## 13. Endpoints REST propuestos
 
@@ -384,7 +390,7 @@ sequenceDiagram
     A->>M: Consultar reserva y validar PENDIENTE
     opt Moneda distinta de MXN
         A->>D: convertir(totalMxn, MXN, moneda)
-        D-->>A: Monto convertido
+        D-->>A: Monto convertido y monedaDestino
     end
     A->>P: autorizarPago(RES-id, monto, moneda, token)
     P-->>A: Folio aprobado
@@ -421,7 +427,7 @@ No devolver stack traces ni datos sensibles. El mapeo vigente de Faults se regis
 PENDIENTE → ReservationPending; CONFIRMADA, EN_CURSO y FINALIZADA → ReservationConfirmed; CANCELADA → ReservationCancelled. Conservar estadoHotel como propiedad propia, documentada en glosario. Acordar representaciones y negociar application/ld+json según lo solicitado en el enunciado. No acoplar JSON-LD directamente a entidades JPA.
 
 > [!IMPORTANT]
-> **Prioridad para Eduardo — observación del profesor sobre divisas:** las cotizaciones REST deben identificar el monto y la moneda; la propuesta es PriceSpecification con price y priceCurrency. Mantener totalMxn y distinguir montoPagado de monedaPago. Utilizar DivisasClient para convertir y PagosClient para autorizar con la misma moneda validada. El retorno SOAP decimal/BigDecimal se conserva; cualquier exigencia de modificar el WSDL debe verificarse con el profesor y acordarse antes de cambiar contratos. Véase [BITACORA.md](BITACORA.md), entrada de integración Java-SOAP-REST del 03/12. Pendiente de implementar o comprobar en el módulo de reservas.
+> **Prioridad para Eduardo — observación del profesor sobre divisas:** las cotizaciones REST deben identificar el monto y la moneda; la propuesta es PriceSpecification con price y priceCurrency. Mantener totalMxn y distinguir montoPagado de monedaPago. Utilizar DivisasClient para convertir y PagosClient para autorizar con la misma moneda validada. La observación del profesor se atendió en SOAP mediante `convertirResult` (decimal) y `monedaDestino` (string), con respuesta comprobada localmente. La interfaz interna Java conserva BigDecimal. Véase [BITACORA.md](BITACORA.md), entrada de corrección del contrato de divisas del 03/12. Pendiente de implementar o comprobar en el módulo de reservas.
 
 ## 18. Convenciones
 
@@ -489,6 +495,8 @@ Los cambios en contratos, interfaces, entidades compartidas, dependencias y conf
 
 Estado al 03/12: pruebas directas de proveedores SOAP, comunicación Java-Python, manejo de errores, validaciones REST y controlador de divisas comprobados localmente. Se reportó una ejecución conjunta de 34 pruebas exitosas, 0 fallos, 0 errores y 0 omitidas. También se comprobaron HTTP 200 y 503 y Swagger UI. Los 18 casos REST del sistema completo siguen pendientes de consolidar y verificar; no son equivalentes a las 34 pruebas automatizadas de infraestructura. Véase README.md para los comandos y BITACORA.md para el desglose.
 
+Actualización del 03/12: 24 ejemplos SOAP revisados y 24 capturas confirmadas (6 divisas y 18 pagos). Se guardan dos colecciones v2.1 en docs y sus capturas en docs/evidencias/soap-divisas y docs/evidencias/soap-pagos. Repetición de 34 pruebas con clean exitosa a las 20:30:22, después de cambiar el contrato SOAP y antes de integrar 49c8bd7. Pendiente repetir las pruebas sobre el código integrado, verificar la última exportación de pagos y publicar los archivos.
+
 Mafer añade pruebas de habitaciones y huéspedes. Ejecutar los 18 casos del enunciado en el sistema integrado, guardar respuestas y evidencias; probar también individualmente todas las operaciones y Faults SOAP. No confundir pruebas directas SOAP con las pruebas REST oficiales.
 
 Caso guía: habitación 102, dos huéspedes, 15–18 de enero de 2027, tres noches, 5400 MXN; cotizar USD/EUR/CAD. No asumir IDs fijos. Consultar el enunciado para los pasos y respuestas exactos.
@@ -539,7 +547,8 @@ Cada integrante genera su contenido y sus evidencias. La revisión y entrega fin
 - [ ] Acordar quién implementa cada archivo de la base compartida.
 - [x] Integrar y probar la infraestructura SOAP/Java compartida (PR #4, 34 pruebas reportadas).
 - [ ] Completar y verificar entidades, repositorios y módulos de negocio desde develop.
-- [ ] Verificar cotizaciones y pagos con unidades monetarias explícitas; confirmar con el profesor si requiere ajustes al retorno SOAP.
+- [x] Corregir el retorno SOAP de convertir para identificar explícitamente la moneda y comprobarlo en Postman.
+- [ ] Verificar cotizaciones y pagos REST con unidades monetarias explícitas.
 - [ ] Crear o actualizar las ramas individuales desde develop, coordinando primero las piezas comunes necesarias.
 
 Los dos servicios SOAP y la infraestructura Java completa de integración están disponibles en develop. La verificación de los módulos de negocio y la revisión colectiva de los acuerdos siguen pendientes. Ninguna propuesta de esta lista debe considerarse aprobada por Eduardo o Mafer todavía.
@@ -552,3 +561,4 @@ Los dos servicios SOAP y la infraestructura Java completa de integración están
 | 0.2 | 27/11/2026 | Avance SOAP y WSDL, responsabilidades detalladas, responsables de archivos compartidos, orden de trabajo, documentación y reglas de coordinación Git; enlace a bitácora | Revisada por Balam; pendiente de aprobación colectiva |
 | 0.3 | 27/11/2026 | Estado de la base Java compartida, pruebas del manejador global y diagrama general de arquitectura; actualización de pendientes sin cambiar las responsabilidades ni las firmas | Avance registrado; pendiente de aprobación colectiva de acuerdos |
 | 0.4 | 03/12/2026 | Actualización del avance SOAP/Java, estructura por capas, manejo de errores, 34 pruebas reportadas, PR #4 y prioridad de unidades monetarias para reservas | Estado técnico actualizado; pendiente de aprobación colectiva |
+| 0.5 | 03/12/2026 | Corrección monetaria en SOAP, compatibilidad Java, evidencias y regresión, avance de habitaciones y huéspedes | Estado local registrado; pendiente de publicación y revisión colectiva |
