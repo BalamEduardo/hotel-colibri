@@ -17,7 +17,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     List<Reserva> findByEstado(EstadoReserva estado);
     List<Reserva> findByHuesped_Id(Long huespedId);
-    boolean existsByHabitacionId(Long habitacionId);
     List<Reserva> findByEstadoAndHuesped_Id(EstadoReserva estado, Long huespedId);
 
     boolean existsByHabitacion_IdAndEstadoNotAndFechaEntradaLessThanAndFechaSalidaGreaterThan(

@@ -5,13 +5,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.ServletException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Min;
 
+import java.sql.SQLException;
+
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -63,7 +69,21 @@ class GlobalExceptionHandlerTest {
         public void recibirCantidad(@RequestParam("cantidad") @Min(1) int cantidad) {
         }
 
-        record DatosPrueba(@NotBlank String nombre) {
+        @PostMapping("/prueba/duplicado")
+        public void lanzarDuplicadoMySql() {
+            throw new DataIntegrityViolationException(
+                    "duplicado",
+                    new SQLException("Duplicate entry", "23000", 1062));
+        }
+
+        @PostMapping("/prueba/integridad")
+        public void lanzarOtraIntegridad() {
+            throw new DataIntegrityViolationException(
+                    "fk",
+                    new SQLException("Cannot add foreign key", "23000", 1452));
+        }
+
+        record DatosPrueba(@NotBlank(message = "El nombre es obligatorio") String nombre) {
         }
     }
 
@@ -84,7 +104,24 @@ class GlobalExceptionHandlerTest {
                 .content("{\"nombre\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(
-                        MediaType.APPLICATION_PROBLEM_JSON));
+                        MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("El nombre es obligatorio"));
+    }
+
+    @Test
+    void comprobarViolacionUnicidadMySqlDevuelve409() throws Exception {
+        mockMvc.perform(post("/prueba/duplicado"))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    void comprobarOtraViolacionIntegridadNoSeTraduceA409() {
+        ServletException ex = assertThrows(ServletException.class,
+                () -> mockMvc.perform(post("/prueba/integridad")));
+        assertInstanceOf(DataIntegrityViolationException.class, ex.getCause());
     }
 
     @Test

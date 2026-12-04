@@ -14,27 +14,23 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-@Entity 
-@Table(name="reservas")
+@Entity
+@Table(name = "reservas")
 public class Reserva {
-    
 
-    @Id 
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne (optional = false)
-    @JoinColumn (name ="habitacion_Id", nullable= false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "habitacion_Id", nullable = false)
     private Habitacion habitacion;
 
-    //esperar a mafer para poder implementar el huesped con su id de la otra tabla
-    //update ya quedo :)
-    @ManyToOne (optional = false)
-    @JoinColumn (name ="huesped", nullable =false)
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "huesped", nullable = false)
     private Huesped huesped;
 
-
-    @Column(name ="fecha_entrada",nullable= false)
+    @Column(name = "fecha_entrada", nullable = false)
     private LocalDate fechaEntrada;
 
     @Column(name = "fecha_salida", nullable = false)
@@ -45,22 +41,25 @@ public class Reserva {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private EstadoReserva estado =EstadoReserva.PENDIENTE;
+    private EstadoReserva estado = EstadoReserva.PENDIENTE;
 
-    @Column (name = "total_mxn", nullable=false, precision =10, scale=2)
+    @Column(name = "total_mxn", nullable = false, precision = 10, scale = 2)
     private BigDecimal totalMxn;
 
-    @Column (name ="folio_pago")
-    private String folio_pago;
+    @Column(name = "folio_pago")
+    private String folioPago;
 
-    @Column (name= "moneda_pago")
-    private String moneda_pago;
+    @Column(name = "moneda_pago")
+    private String monedaPago;
 
-    @Column (name="monto_pagado", precision = 10, scale = 2)
+    @Column(name = "monto_pagado", precision = 10, scale = 2)
     private BigDecimal montoPagado;
 
-    @Column (name ="folio_factura")
+    @Column(name = "folio_factura")
     private String folioFactura;
+
+    public Reserva() {
+    }
 
     public Long getId() {
         return id;
@@ -126,20 +125,20 @@ public class Reserva {
         this.totalMxn = totalMxn;
     }
 
-    public String getFolio_pago() {
-        return folio_pago;
+    public String getFolioPago() {
+        return folioPago;
     }
 
-    public void setFolio_pago(String folio_pago) {
-        this.folio_pago = folio_pago;
+    public void setFolioPago(String folioPago) {
+        this.folioPago = folioPago;
     }
 
-    public String getMoneda_pago() {
-        return moneda_pago;
+    public String getMonedaPago() {
+        return monedaPago;
     }
 
-    public void setMoneda_pago(String moneda_pago) {
-        this.moneda_pago = moneda_pago;
+    public void setMonedaPago(String monedaPago) {
+        this.monedaPago = monedaPago;
     }
 
     public BigDecimal getMontoPagado() {
@@ -157,9 +156,4 @@ public class Reserva {
     public void setFolioFactura(String folioFactura) {
         this.folioFactura = folioFactura;
     }
-
-    public Reserva(){
-        
-    }
-    
 }

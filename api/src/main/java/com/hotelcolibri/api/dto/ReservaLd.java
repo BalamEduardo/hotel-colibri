@@ -36,6 +36,6 @@ public record ReservaLd(
                 r.getFechaEntrada(), r.getFechaSalida(), HuespedLd.desde(r.getHuesped()),
                 HabitacionLd.desde(r.getHabitacion()), r.getTotalMxn(), "MXN",
                 r.getNumeroHuespedes(), r.getEstado(), r.getTotalMxn(),
-                r.getFolio_pago(), r.getMoneda_pago(), r.getMontoPagado(), r.getFolioFactura());
+                r.getFolioPago(), r.getMonedaPago(), r.getMontoPagado(), r.getFolioFactura());
     }
 }

@@ -1,5 +1,6 @@
 """Regresion REST/SOAP real sobre una instalacion de pruebas aislada."""
 import json
+import os
 import sys
 import subprocess
 import socket
@@ -124,8 +125,10 @@ def run():
 
 if __name__ == '__main__':
     commit = git('rev-parse','HEAD')
+    expected_commit = os.environ.get('EXPECTED_COMMIT', '').strip()
     require(git('status','--porcelain')=='','El repositorio debe estar limpio antes de ejecutar.')
-    require(commit.startswith('5870593'),'Se esperaba el commit integrado 5870593. Revisar version antes de probar.')
+    if expected_commit:
+        require(commit.startswith(expected_commit),f'Se esperaba el commit {expected_commit}; actual: {commit}. Revisar version antes de probar.')
     require(PYTHON.is_file(),f'No se encontro {PYTHON}')
     require(port_open(18080),'Arranca primero la API de pruebas en 18080 con la base separada.')
     OUT.mkdir(); save()

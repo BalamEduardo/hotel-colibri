@@ -13,9 +13,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface HabitacionRepository extends JpaRepository<Habitacion, Long> {
-    Optional<Habitacion> findByNumero(String numero);
     boolean existsByNumero(String numero);
-    List<Habitacion> findByActivaTrue();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select h from Habitacion h where h.id = :id")

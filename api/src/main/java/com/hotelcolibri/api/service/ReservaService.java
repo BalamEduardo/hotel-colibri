@@ -111,8 +111,8 @@ public class ReservaService {
             throw new ServicioExternoException("El servicio de pagos no devolvió un folio válido");
         }
         // Solo se cambia el estado después de una autorización exitosa.
-        reserva.setFolio_pago(folio);
-        reserva.setMoneda_pago(moneda);
+        reserva.setFolioPago(folio);
+        reserva.setMonedaPago(moneda);
         reserva.setMontoPagado(monto);
         reserva.setEstado(EstadoReserva.CONFIRMADA);
         // Una transacción JPA no revierte el cobro SOAP si falla el commit de MySQL.
@@ -122,13 +122,13 @@ public class ReservaService {
     public ReservaLd facturar(Long id, FacturarReservaRequest datos) {
         Reserva reserva = buscarParaActualizar(id);
         if (!Set.of(EstadoReserva.CONFIRMADA, EstadoReserva.EN_CURSO, EstadoReserva.FINALIZADA)
-                .contains(reserva.getEstado()) || reserva.getFolio_pago() == null) {
+                .contains(reserva.getEstado()) || reserva.getFolioPago() == null) {
             throw new ConflictoException("La reserva no es facturable en su estado actual");
         }
         if (reserva.getFolioFactura() != null) {
             throw new ConflictoException("La reserva ya tiene una factura");
         }
-        String folio = pagos.emitirFactura(reserva.getFolio_pago(), datos.rfc(), datos.razonSocial());
+        String folio = pagos.emitirFactura(reserva.getFolioPago(), datos.rfc(), datos.razonSocial());
         if (folio == null || folio.isBlank()) {
             throw new ServicioExternoException("El servicio de pagos no devolvió un folio de factura válido");
         }
@@ -142,10 +142,10 @@ public class ReservaService {
         switch (destino) {
             case CANCELADA -> {
                 if (actual == EstadoReserva.CONFIRMADA) {
-                    if (reserva.getFolio_pago() == null) {
+                    if (reserva.getFolioPago() == null) {
                         throw new ConflictoException("La reserva confirmada no tiene folio de pago");
                     }
-                    if (!pagos.reembolsarPago(reserva.getFolio_pago())) {
+                    if (!pagos.reembolsarPago(reserva.getFolioPago())) {
                         throw new ServicioExternoException("No se confirmó el reembolso");
                     }
                 } else if (actual != EstadoReserva.PENDIENTE) {

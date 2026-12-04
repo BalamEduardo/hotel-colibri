@@ -1,5 +1,4 @@
 import re
-from decimal import Decimal
 from spyne import (Application,ServiceBase,rpc,Unicode,Boolean,Decimal as SpyneDecimal,Fault)
 from spyne.protocol.soap import Soap11
 from spyne.server.wsgi import WsgiApplication
