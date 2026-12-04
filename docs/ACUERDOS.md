@@ -1,8 +1,8 @@
 # Hotel Colibrí — Acuerdos internos de desarrollo
 
-**Versión:** 0.5 · **Fecha:** 03/12/2026
+**Versión:** 0.6 · **Fecha:** 04/12/2026
 **Equipo:** Balam, Eduardo y Mafer
-**Estado:** propuesta revisada por Balam, pendiente de revisión y aprobación colectiva. La infraestructura SOAP y Java está implementada e integrada en develop (PR #4). Se actualiza el estado técnico con base en el código publicado y las pruebas locales reportadas; las asignaciones y propuestas no se consideran aprobadas colectivamente por esta actualización.
+**Estado:** implementación integrada y verificada; decisiones de coordinación pendientes de revisión colectiva. La sección 25 contiene el estado técnico vigente y sustituye los pendientes técnicos históricos que ya se cerraron.
 
 > Guía interna de coordinación. No sustituye el enunciado oficial ni el PDF de arquitectura y diseño que entregaremos. Los requisitos del profesor tienen prioridad. Las decisiones propias aquí descritas son propuestas hasta su aprobación colectiva. Las funcionalidades implementadas se identifican expresamente y su avance se registra en [BITACORA.md](BITACORA.md).
 
@@ -562,3 +562,56 @@ Los dos servicios SOAP y la infraestructura Java completa de integración están
 | 0.3 | 27/11/2026 | Estado de la base Java compartida, pruebas del manejador global y diagrama general de arquitectura; actualización de pendientes sin cambiar las responsabilidades ni las firmas | Avance registrado; pendiente de aprobación colectiva de acuerdos |
 | 0.4 | 03/12/2026 | Actualización del avance SOAP/Java, estructura por capas, manejo de errores, 34 pruebas reportadas, PR #4 y prioridad de unidades monetarias para reservas | Estado técnico actualizado; pendiente de aprobación colectiva |
 | 0.5 | 03/12/2026 | Corrección monetaria en SOAP, compatibilidad Java, evidencias y regresión, avance de habitaciones y huéspedes | Estado local registrado; pendiente de publicación y revisión colectiva |
+
+---
+
+## 25. Estado técnico vigente al 4 de diciembre de 2026
+
+Esta sección actualiza las propuestas y pendientes de las secciones anteriores. Los hechos técnicos comprobados se distinguen de las decisiones de coordinación que todavía requieren revisión colectiva.
+
+### 25.1. Implementación seleccionada y responsabilidades
+
+| Integrante | Aportaciones registradas |
+|---|---|
+| Balam | Servicios SOAP, WSDL, adaptadores, manejo de errores, integración final de reservas y disponibilidad, ampliación de JSON-LD, validaciones y pruebas de aceptación. |
+| Mafer | Habitaciones y huéspedes, persistencia, datos iniciales, validaciones y DTOs semánticos iniciales. |
+| Eduardo | Modelo y repositorio de reservas, implementación alternativa de reservas y composición, configuración de Maven para fuentes generadas por wsimport. |
+
+La versión integrada `5870593` conserva los cambios de feature/reservas-rescate y las aportaciones de Maven de `150d081`. Ambos historiales están unidos. La implementación alternativa de reservas no forma parte del código ejecutado; su trabajo permanece en el historial. Véase la entrada de cierre de [BITACORA.md](BITACORA.md). La selección y la reasignación de emergencia quedan pendientes de ratificación colectiva.
+
+### 25.2. Contratos y reglas vigentes
+
+- Los 18 endpoints REST de la tabla de la sección 13 están implementados bajo `/api/v1`. Los contratos efectivos se consultan en OpenAPI (`/v3/api-docs`) y Swagger UI (`/swagger-ui.html`).
+- `GET /habitaciones/disponibles` exige `fechaEntrada`, `fechaSalida` y `numeroHuespedes`; devuelve habitaciones activas, sin traslape y con capacidad suficiente.
+- `GET /reservas` admite filtros opcionales `estado` y `huespedId`. La creación responde 201 con Location, estado PENDIENTE y total en MXN.
+- `PUT /habitaciones/{id}` exige `numero`, `tipo`, `capacidad`, `precioPorNoche` y `activa`. POST permite omitir `activa` (valor inicial true); PATCH recibe `activa` no nulo. No se reactiva una habitación por omisión accidental en PUT.
+- Se conserva el contrato SOAP de `convertir` con dos campos de salida, y la interfaz interna Java devuelve BigDecimal. La cotización REST utiliza `price`, `priceCurrency` y `totalMxn`; el pago utiliza `folioPago`, `monedaPago`, `montoPagado` y conserva `totalMxn`.
+- La reserva solo se confirma tras un pago aprobado. Check-in: CONFIRMADA → EN_CURSO. Check-out: EN_CURSO → FINALIZADA. Cancelación: PENDIENTE → CANCELADA sin reembolso, o CONFIRMADA → CANCELADA después de un reembolso exitoso. La facturación requiere pago aprobado y una reserva en estado facturable.
+- Las respuestas de habitaciones, huéspedes, reservas y cotizaciones contienen JSON-LD con `@context` y `@type`; se sirven como application/json. Los errores comprobados utilizan application/problem+json. Se mantienen las correspondencias de estados de la sección 17 y las excepciones de la sección 16.
+- Se emplean bloqueos pesimistas en la creación de reservas y operaciones críticas sobre reservas. La transacción JPA no revierte una operación SOAP exitosa si falla la persistencia; no se implementa compensación automática ni se ha comprobado concurrencia específica.
+
+### 25.3. Verificaciones cerradas y límites
+
+| Verificación | Estado |
+|---|---|
+| Contratos SOAP y unidades monetarias REST | Implementados y comprobados |
+| Habitaciones y huéspedes | Implementados; nueve pruebas complementarias de habitaciones registradas |
+| Reservas y composición REST/SOAP | Implementadas; 18 casos de aceptación aprobados |
+| Maven en la versión integrada | 19/19, sin fallos ni errores |
+| Evidencias y colecciones | Tres colecciones, 55 capturas y regresión JSON publicada |
+| Revisión colectiva de acuerdos | Pendiente |
+| Pruebas específicas de concurrencia y recuperación distribuida | No realizadas |
+
+El archivo docs/evidencias/regresion/resultados.json registra el commit `5870593`, las peticiones y respuestas de los 18 casos. La evidencia y el script están publicados desde `0c543d9`. No deben confundirse las 19 pruebas Maven de la integración, las 34 de una ejecución anterior con selección explícita, y los 18 casos de aceptación.
+
+### 25.4. Publicación y documentación interna
+
+integration/entrega-final contiene la versión técnica integrada y el README de entrega. Se debe integrar a develop preservando los historiales y revisar el contenido de la versión destinada a main. Según la decisión comunicada por Balam, docs/BITACORA.md y docs/ACUERDOS.md se mantienen en develop como documentación interna y se excluyen del árbol final de main. Su exclusión del árbol no implica que desaparezcan de commits históricos ni que se restrinja el acceso a quienes pueden consultar el repositorio. No se reescribirá el historial para ocultar aportaciones.
+
+Pendientes de entrega: PDF de arquitectura y diseño conforme al enunciado, revisión final de documentos y archivos, publicación de la versión estable y defensa. Cada integrante debe comprender el sistema completo y poder explicar y modificar su código.
+
+### 25.5. Registro de versión
+
+| Versión | Fecha | Cambio | Estado |
+|---|---|---|---|
+| 0.6 | 04/12/2026 | Cierre de implementación y pruebas, integración selectiva de las dos versiones de reservas, contratos vigentes, contribuciones y separación de documentación interna | Estado técnico registrado; decisiones de coordinación pendientes de revisión colectiva |
