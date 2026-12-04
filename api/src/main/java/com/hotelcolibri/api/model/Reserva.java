@@ -78,6 +78,14 @@ public class Reserva {
         this.habitacion = habitacion;
     }
 
+    public Huesped getHuesped() {
+        return huesped;
+    }
+
+    public void setHuesped(Huesped huesped) {
+        this.huesped = huesped;
+    }
+
     public LocalDate getFechaEntrada() {
         return fechaEntrada;
     }
