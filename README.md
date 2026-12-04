@@ -122,7 +122,7 @@ La operación `convertir` devuelve el importe convertido y el código de moneda 
 
 ### Recursos REST
 
-Las rutas de la tabla son relativas a `/api/v1`. Swagger UI contiene los parámetros, esquemas y operaciones de la API.
+Las rutas de la tabla son relativas a `/api/v1`. Swagger UI contiene los parámetros, esquemas, operaciones y códigos de respuesta documentados, organizados en Divisas, Habitaciones, Huéspedes y Reservas.
 
 | Método | Recurso | Operación |
 |---|---|---|
@@ -185,12 +185,11 @@ Los puertos 19991 y 19992 deben estar libres para las pruebas de indisponibilida
 
 El [script de regresión](tests/regresion_hotel_colibri.py) automatiza los 18 casos obligatorios, comprueba códigos HTTP y contenido de las respuestas, verifica el reembolso directamente mediante SOAP y registra los resultados en JSON.
 
-Para reproducir la ejecución registrada, utilizar el commit `587059350c8a41ebec510286222e51e8e8ea6196`, una base de datos vacía e instancias independientes de los servicios. El script requiere ese commit y un árbol de trabajo limpio. Desde la raíz del repositorio, crear una copia de trabajo separada:
+Para reproducir la ejecución final registrada, utilizar el commit `5c0eccd1cc1e309061f7f77f464fa2214ba191f6`, una base de datos vacía e instancias independientes de los servicios. El script requiere un árbol de trabajo limpio; la variable opcional `EXPECTED_COMMIT` permite comprobar la versión esperada. Desde la raíz del repositorio, crear una copia de trabajo separada:
 
 ```powershell
-$script = (Resolve-Path tests/regresion_hotel_colibri.py).Path
 git fetch --all
-git worktree add --detach ../hotel-colibri-regresion 587059350c8a41ebec510286222e51e8e8ea6196
+git worktree add --detach ../hotel-colibri-regresion 5c0eccd1cc1e309061f7f77f464fa2214ba191f6
 cd ../hotel-colibri-regresion
 python -m venv soap/.venv
 .\soap\.venv\Scripts\python.exe -m pip install -r soap/requirements.txt
@@ -214,10 +213,11 @@ $env:SOAP_PAGOS_URL = "http://127.0.0.1:18002/"
 .\mvnw.cmd spring-boot:run
 ```
 
-Cuando la API haya iniciado, ejecutar desde la raíz de la copia de trabajo, en la terminal donde se definió `$script`:
+Cuando la API haya iniciado, ejecutar desde la raíz de la copia de trabajo:
 
 ```powershell
-python $script
+$env:EXPECTED_COMMIT = "5c0eccd1cc1e309061f7f77f464fa2214ba191f6"
+python tests/regresion_hotel_colibri.py
 ```
 
 El script inicia y detiene sus propios proveedores SOAP en los puertos 18001 y 18002. Al terminar, muestra la ruta de la carpeta con `resultados.json` y los registros de los proveedores. Para repetir la prueba, usar un esquema vacío distinto; el script rechaza bases con reservas o huéspedes existentes. Si las fechas originales ya pasaron, será necesario adaptar el guion.
@@ -226,11 +226,13 @@ El script inicia y detiene sus propios proveedores SOAP en los puertos 18001 y 1
 
 | Conjunto | Resultado |
 |---|---|
-| Regresión Maven (`clean test`) | 19 pruebas aprobadas, sin fallos ni errores |
+| Maven (`clean test`) | 32 pruebas aprobadas |
+| Integración SOAP (`DivisasSoapIT`, `PagosSoapIT`, `ServicioNoDisponibleIT`) | 16 pruebas aprobadas |
 | Regresión de aceptación REST/SOAP | 18 de 18 casos aprobados |
-| Pruebas complementarias de habitaciones | 9 casos aprobados |
+| Pruebas complementarias de habitaciones (versión anterior a la refactorización) | 9 casos aprobados |
 
-- [Resultados de regresión](docs/evidencias/regresion/resultados.json).
+- [Regresión previa a la refactorización](docs/evidencias/regresion/resultados.json).
+- [Regresión final](docs/evidencias/regresion-final/resultados.json).
 - [Evidencias SOAP: divisas](docs/evidencias/soap-divisas/).
 - [Evidencias SOAP: pagos](docs/evidencias/soap-pagos/).
 - [Evidencias REST](docs/evidencias/rest/).
@@ -266,6 +268,7 @@ hotel-colibri/
 - Los pagos, reembolsos y facturas son simulados. No se utilizan tarjetas ni servicios financieros reales. Los folios del proveedor SOAP se almacenan en memoria y se pierden al reiniciarlo.
 - Las reservas se persisten en MySQL. Se utilizan bloqueos transaccionales para proteger operaciones críticas; no se realizaron pruebas específicas de concurrencia ni de recuperación ante fallos de persistencia posteriores a una operación SOAP exitosa.
 - No se implementan transacciones distribuidas entre MySQL y los proveedores SOAP.
+- El adaptador de divisas comprueba que el importe convertido sea positivo y que la moneda devuelta, cuando esté presente, coincida con la solicitada. Se probó con mocks la omisión de `monedaDestino`, no con otro proveedor real. Una conversión que redondee a cero se considera una respuesta inválida por el adaptador.
 
 ## Uso de inteligencia artificial
 
