@@ -1,0 +1,1192 @@
+{
+  "info": {
+    "_postman_id": "ab51c4c6-6cbe-40e8-85b2-f0ef27ac8c69",
+    "name": "PagosService",
+    "description": "\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58930307",
+    "_collection_link": "https://go.postman.co/collection/58930307-ab51c4c6-6cbe-40e8-85b2-f0ef27ac8c69?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "autorizarPago",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "autorizarPago"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1004</tns:referencia>\n            <tns:monto>5400.00</tns:monto>\n            <tns:moneda>MXN</tns:moneda>\n            <tns:tokenTarjeta>tok_aprobada</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PagosBaseUrl}}/",
+          "host": [
+            "{{PagosBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Pago aprobado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1001</tns:referencia>\n            <tns:monto>300</tns:monto>\n            <tns:moneda>USD</tns:moneda>\n            <tns:tokenTarjeta>tok_aprobada</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:39:59 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "330"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:autorizarPagoResponse><tns:autorizarPagoResult>PAG-000013</tns:autorizarPagoResult></tns:autorizarPagoResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoDuplicado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1002</tns:referencia>\n            <tns:monto>5400.00</tns:monto>\n            <tns:moneda>MXN</tns:moneda>\n            <tns:tokenTarjeta>tok_aprobada</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:59:13 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "327"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoDuplicado</faultcode><faultstring>Pago duplicado</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - MontoInvalido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1003</tns:referencia>\n            <tns:monto>-5400.00</tns:monto>\n            <tns:moneda>MXN</tns:moneda>\n            <tns:tokenTarjeta>tok_aprobada</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 02:00:09 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "327"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.MontoInvalido</faultcode><faultstring>Monto Invalido</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - MonedaNoSoportada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1003</tns:referencia>\n            <tns:monto>5400.00</tns:monto>\n            <tns:moneda>JPY</tns:moneda>\n            <tns:tokenTarjeta>tok_aprobada</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 02:00:54 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "336"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.MonedaNoSoportada</faultcode><faultstring>Moneda no soportada</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - TokenInvalido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1003</tns:referencia>\n            <tns:monto>5400.00</tns:monto>\n            <tns:moneda>MXN</tns:moneda>\n            <tns:tokenTarjeta>tok_invalido</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 02:01:48 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "327"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.TokenInvalido</faultcode><faultstring>Token invalido</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoRechazado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1003</tns:referencia>\n            <tns:monto>5400.00</tns:monto>\n            <tns:moneda>MXN</tns:moneda>\n            <tns:tokenTarjeta>tok_rechazada</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 02:02:31 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "327"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoRechazado</faultcode><faultstring>Pago rechazado</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - Fondos insuficientes",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "autorizarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:autorizarPago>\n            <tns:referencia>RES-1004</tns:referencia>\n            <tns:monto>5400.00</tns:monto>\n            <tns:moneda>MXN</tns:moneda>\n            <tns:tokenTarjeta>tok_fondos_insuficientes</tns:tokenTarjeta>\n        </tns:autorizarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 02:04:05 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "327"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoRechazado</faultcode><faultstring>Pago rechazado</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    },
+    {
+      "name": "consultarPago",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "consultarPago"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:consultarPago>\n            <tns:folioPago>{{FolioPago}}</tns:folioPago>\n        </tns:consultarPago>\n    </soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PagosBaseUrl}}/",
+          "host": [
+            "{{PagosBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Consultar pago aprobado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "consultarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:consultarPago>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n        </tns:consultarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:42:25 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "328"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:consultarPagoResponse><tns:consultarPagoResult>APROBADO</tns:consultarPagoResult></tns:consultarPagoResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "200 - Consultar pago reembolsado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "consultarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:consultarPago>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n        </tns:consultarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:49:57 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "331"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:consultarPagoResponse><tns:consultarPagoResult>REEMBOLSADO</tns:consultarPagoResult></tns:consultarPagoResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoInexistente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "consultarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:consultarPago>\n            <tns:folioPago>PAG-88888</tns:folioPago>\n        </tns:consultarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:53:15 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "331"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoInexistente</faultcode><faultstring>Pago inexistente</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    },
+    {
+      "name": "reembolsarPago",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "reembolsarPago"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:reembolsarPago>\n            <tns:folioPago>{{FolioPago}}</tns:folioPago>\n        </tns:reembolsarPago>\n    </soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PagosBaseUrl}}/",
+          "host": [
+            "{{PagosBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Reembolso exitoso",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "reembolsarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:reembolsarPago>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n        </tns:reembolsarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:47:57 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "328"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:reembolsarPagoResponse><tns:reembolsarPagoResult>true</tns:reembolsarPagoResult></tns:reembolsarPagoResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoYaReembolsado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "reembolsarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:reembolsarPago>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n        </tns:reembolsarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:50:51 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "336"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoYaReembolsado</faultcode><faultstring>Pago ya reembolsado</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoInexistente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "reembolsarPago"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:reembolsarPago>\n            <tns:folioPago>PAG-88888</tns:folioPago>\n        </tns:reembolsarPago>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:54:00 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "331"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoInexistente</faultcode><faultstring>Pago inexistente</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    },
+    {
+      "name": "emitirFactura",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "emitirFactura"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:emitirFactura>\n            <tns:folioPago>{{FolioPago}}</tns:folioPago>\n            <tns:rfc>XAXX010101000</tns:rfc>\n            <tns:razonSocial>Publico General</tns:razonSocial>\n        </tns:emitirFactura>\n    </soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PagosBaseUrl}}/",
+          "host": [
+            "{{PagosBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Factura emitida",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "emitirFactura"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:emitirFactura>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n            <tns:rfc>XAXX010101000</tns:rfc>\n            <tns:razonSocial>Publico General</tns:razonSocial>\n        </tns:emitirFactura>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:44:55 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "330"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:emitirFacturaResponse><tns:emitirFacturaResult>FAC-000005</tns:emitirFacturaResult></tns:emitirFacturaResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - FacturaDuplicada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "emitirFactura"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:emitirFactura>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n            <tns:rfc>XAXX010101000</tns:rfc>\n            <tns:razonSocial>Publico General</tns:razonSocial>\n        </tns:emitirFactura>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:46:49 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "333"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.FacturaDuplicada</faultcode><faultstring>Factura duplicada</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoNoFacturable",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "emitirFactura"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:emitirFactura>\n            <tns:folioPago>PAG-000013</tns:folioPago>\n            <tns:rfc>XAXX010101000</tns:rfc>\n            <tns:razonSocial>Publico General</tns:razonSocial>\n        </tns:emitirFactura>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:51:31 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "334"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoNoFacturable</faultcode><faultstring>Pago No Facturable</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - PagoInexistente",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "emitirFactura"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:emitirFactura>\n            <tns:folioPago>PAG-88888</tns:folioPago>\n            <tns:rfc>XAXX010101000</tns:rfc>\n            <tns:razonSocial>Publico General</tns:razonSocial>\n        </tns:emitirFactura>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:54:46 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "331"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.PagoInexistente</faultcode><faultstring>Pago inexistente</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - RfcInvalido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "emitirFactura"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/pagos\">\n    <soap:Body>\n        <tns:emitirFactura>\n            <tns:folioPago>PAG-000014</tns:folioPago>\n            <tns:rfc>ABC123</tns:rfc>\n            <tns:razonSocial>Publico General</tns:razonSocial>\n        </tns:emitirFactura>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{PagosBaseUrl}}/",
+              "host": [
+                "{{PagosBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:57:26 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "323"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.RfcInvalido</faultcode><faultstring>RFC invalido</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "PagosBaseUrl",
+      "value": "http://localhost:8002"
+    },
+    {
+      "key": "FolioPago",
+      "value": ""
+    }
+  ]
+}

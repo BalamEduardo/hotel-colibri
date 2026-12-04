@@ -1,0 +1,468 @@
+{
+  "info": {
+    "_postman_id": "b1f40db3-e0f9-4ab2-ae33-515ff1ad2d70",
+    "name": "DivisasService",
+    "description": "\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58930307",
+    "_collection_link": "https://go.postman.co/collection/58930307-b1f40db3-e0f9-4ab2-ae33-515ff1ad2d70?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "listarMonedas",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "listarMonedas"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <tns:listarMonedas xmlns:tns=\"http://hotelcolibri.mx/divisas\"/>\n  </soap:Body>\n</soap:Envelope>\n",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{DivisasBaseUrl}}/",
+          "host": [
+            "{{DivisasBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Listado de monedas",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "listarMonedas"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <tns:listarMonedas xmlns:tns=\"http://hotelcolibri.mx/divisas\"/>\n  </soap:Body>\n</soap:Envelope>\n",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{DivisasBaseUrl}}/",
+              "host": [
+                "{{DivisasBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 02:12:48 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "434"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/divisas\"><soap11env:Body><tns:listarMonedasResponse><tns:listarMonedasResult><tns:string>MXN</tns:string><tns:string>USD</tns:string><tns:string>EUR</tns:string><tns:string>CAD</tns:string></tns:listarMonedasResult></tns:listarMonedasResponse></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    },
+    {
+      "name": "obtenerTipoCambio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "obtenerTipoCambio"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:obtenerTipoCambio>\n            <tns:origen>USD</tns:origen>\n            <tns:destino>EUR</tns:destino>\n        </tns:obtenerTipoCambio>\n    </soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{DivisasBaseUrl}}/",
+          "host": [
+            "{{DivisasBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - obtenerTipoCambio",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "obtenerTipoCambio"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:obtenerTipoCambio>\n            <tns:origen>USD</tns:origen>\n            <tns:destino>EUR</tns:destino>\n        </tns:obtenerTipoCambio>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{DivisasBaseUrl}}/",
+              "host": [
+                "{{DivisasBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:11:21 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "346"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/divisas\"><soap11env:Body><tns:obtenerTipoCambioResponse><tns:obtenerTipoCambioResult>0.857143</tns:obtenerTipoCambioResult></tns:obtenerTipoCambioResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - MonedaNoSoportada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "obtenerTipoCambio"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:obtenerTipoCambio>\n            <tns:origen>USD</tns:origen>\n            <tns:destino>JPY</tns:destino>\n        </tns:obtenerTipoCambio>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{DivisasBaseUrl}}/",
+              "host": [
+                "{{DivisasBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:17:55 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "336"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.MonedaNoSoportada</faultcode><faultstring>Moneda no soportada</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    },
+    {
+      "name": "convertir",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/xml; charset=utf-8"
+          },
+          {
+            "key": "SOAPAction",
+            "value": "convertir"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:convertir>\n            <tns:monto>5400</tns:monto>\n            <tns:origen>MXN</tns:origen>\n            <tns:destino>USD</tns:destino>\n        </tns:convertir>\n    </soap:Body>\n</soap:Envelope>",
+          "options": {
+            "raw": {
+              "language": "xml"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{DivisasBaseUrl}}/",
+          "host": [
+            "{{DivisasBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 - Conversion correcta",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "convertir"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:convertir>\n            <tns:monto>5400</tns:monto>\n            <tns:origen>MXN</tns:origen>\n            <tns:destino>USD</tns:destino>\n        </tns:convertir>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{DivisasBaseUrl}}/",
+              "host": [
+                "{{DivisasBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:32:48 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "354"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/divisas\"><soap11env:Body><tns:convertirResponse><tns:convertirResult>300.00</tns:convertirResult><tns:monedaDestino>USD</tns:monedaDestino></tns:convertirResponse></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - MonedaNoSoportada",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "convertir"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:convertir>\n            <tns:monto>5400</tns:monto>\n            <tns:origen>MXN</tns:origen>\n            <tns:destino>JPY</tns:destino>\n        </tns:convertir>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{DivisasBaseUrl}}/",
+              "host": [
+                "{{DivisasBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:37:13 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "336"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.MonedaNoSoportada</faultcode><faultstring>Moneda no soportada</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        },
+        {
+          "name": "500 - MontoInvalido",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/xml; charset=utf-8"
+              },
+              {
+                "key": "SOAPAction",
+                "value": "convertir"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"\n               xmlns:tns=\"http://hotelcolibri.mx/divisas\">\n    <soap:Body>\n        <tns:convertir>\n            <tns:monto>-5400</tns:monto>\n            <tns:origen>MXN</tns:origen>\n            <tns:destino>USD</tns:destino>\n        </tns:convertir>\n    </soap:Body>\n</soap:Envelope>",
+              "options": {
+                "raw": {
+                  "language": "xml"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{DivisasBaseUrl}}/",
+              "host": [
+                "{{DivisasBaseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "xml",
+          "header": [
+            {
+              "key": "Date",
+              "value": "Fri, 04 Dec 2026 01:38:14 GMT"
+            },
+            {
+              "key": "Server",
+              "value": "WSGIServer/0.2 CPython/3.11.9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/xml; charset=utf-8"
+            },
+            {
+              "key": "Content-Length",
+              "value": "327"
+            }
+          ],
+          "cookie": [],
+          "body": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\"><soap11env:Body><soap11env:Fault><faultcode>soap11env:Client.MontoInvalido</faultcode><faultstring>Monto Invalido</faultstring><faultactor></faultactor></soap11env:Fault></soap11env:Body></soap11env:Envelope>"
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "DivisasBaseUrl",
+      "value": "http://localhost:8001"
+    }
+  ]
+}

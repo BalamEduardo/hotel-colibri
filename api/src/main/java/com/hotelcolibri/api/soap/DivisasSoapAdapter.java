@@ -3,6 +3,7 @@ package com.hotelcolibri.api.soap;
 import java.math.BigDecimal;
 import java.util.List;
 
+import jakarta.xml.ws.Holder;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -28,7 +29,14 @@ public class DivisasSoapAdapter implements DivisasClient {
 
     @Override
     public BigDecimal convertir(BigDecimal monto, String origen, String destino) {
-        return SoapExecutor.ejecutar(() -> factory.crearClienteDivisas()
-                .convertir(monto, origen, destino));
+        return SoapExecutor.ejecutar(() -> {
+            Holder<BigDecimal> resultado = new Holder<>();
+            Holder<String> monedaDestino = new Holder<>();
+
+            factory.crearClienteDivisas()
+                    .convertir(monto, origen, destino, resultado, monedaDestino);
+
+            return resultado.value;
+        });
     }
 }

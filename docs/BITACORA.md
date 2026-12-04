@@ -293,6 +293,8 @@ Integrar los servicios SOAP de Python con Spring Boot, dejar disponibles los cli
 
 ### 2. PRIORIDAD PARA EDUARDO: unidades monetarias en cotizaciones y pagos
 
+> **Actualización posterior (03/12):** la propuesta inicial de conservar un retorno SOAP exclusivamente decimal fue sustituida por la corrección solicitada por el profesor. Véase la entrada «Corrección del contrato de divisas y evidencias SOAP» al final de esta bitácora. Sigue pendiente verificar las unidades monetarias en REST.
+
 > [!IMPORTANT]
 > **Observación del profesor pendiente de resolver en la capa REST de reservas.** Una cantidad monetaria aislada no identifica su unidad: el consumidor debe saber si el monto corresponde a MXN, USD, EUR o CAD. Eduardo debe incorporar y verificar esta información al implementar la cotización y la composición del pago. No dar este punto por terminado hasta comprobar las respuestas REST.
 
@@ -408,3 +410,76 @@ Ambos adaptadores, el manejo de errores y el endpoint de divisas están disponib
 - [ ] Ejecutar los 18 casos REST del enunciado, incluyendo cotizaciones, pagos, cancelación, facturación, JSON-LD y caída de servicios.
 - [ ] Consolidar colección Postman, evidencias y documento final de arquitectura.
 - [ ] Revisar contribuciones, acuerdos pendientes y publicación final en main.
+
+---
+
+## 3 de diciembre de 2026 — Corrección del contrato de divisas y evidencias SOAP
+
+**Responsable de las actividades registradas:** Balam.
+
+### 1. Observación del profesor y solución
+
+El profesor solicitó identificar explícitamente la moneda de destino en la respuesta SOAP de `convertir`. Esta aclaración sustituye la propuesta anterior de conservar exclusivamente un retorno decimal en SOAP. Se conserva el importe numérico y se añade un campo independiente con la moneda normalizada; no se concatena la unidad al importe.
+
+| Archivo | Cambio |
+|---|---|
+| `soap/divisas_service.py` | La función devuelve el monto redondeado a dos decimales y la moneda de destino normalizada. Spyne expone ambos valores mediante `_returns=(SpyneDecimal, Unicode)` y `_out_variable_names=("convertirResult", "monedaDestino")`. |
+| `api/src/main/resources/wsdl/divisas.wsdl` | Se añade `monedaDestino` de tipo `xs:string` a `convertirResponse`, conservando `convertirResult` de tipo `xs:decimal`. |
+| `api/src/main/java/com/hotelcolibri/api/soap/DivisasSoapAdapter.java` | Consume ambos parámetros de salida generados por wsimport mediante `Holder<BigDecimal>` y `Holder<String>`. Devuelve el importe a través de la interfaz interna existente. |
+
+Respuesta comprobada en Postman para 5400 MXN a USD:
+
+```xml
+<tns:convertirResponse xmlns:tns="http://hotelcolibri.mx/divisas">
+    <tns:convertirResult>300.00</tns:convertirResult>
+    <tns:monedaDestino>USD</tns:monedaDestino>
+</tns:convertirResponse>
+```
+
+`DivisasClient.convertir(BigDecimal, String, String)` conserva su retorno `BigDecimal`; los consumidores internos de Java no necesitan cambiar su firma. El adaptador recibe la moneda, pero actualmente no verifica su valor ni la devuelve a través de esa interfaz. No se modificaron las demás operaciones SOAP ni el proveedor de pagos. La corrección fue comprobada localmente; no se registra una aprobación posterior del profesor.
+
+**Responsabilidad pendiente de Eduardo:** cotizaciones y pagos REST deben identificar sus unidades monetarias, mantener `totalMxn`, utilizar la misma moneda validada al convertir y autorizar, y persistir monto y moneda del pago aprobado. La representación SOAP no sustituye la representación REST (`price` y `priceCurrency` en la cotización JSON-LD propuesta).
+
+### 2. Evidencias directas en Postman
+
+Se confirmaron 24 capturas PNG en las carpetas correspondientes y se revisaron las respuestas de los 24 ejemplos exportados (8 HTTP 200 y 16 SOAP Fault con HTTP 500).
+
+| Colección | Operaciones | Ejemplos | Capturas |
+|---|---:|---:|---:|
+| `DivisasService.postman_collection.json` | 3 | 6 | 6 |
+| `PagosService.postman_collection.json` | 4 | 18 | 18 |
+| **Total** | **7** | **24** | **24** |
+
+Las colecciones se guardan en `docs/`. Evidencias: `docs/evidencias/soap-divisas/` y `docs/evidencias/soap-pagos/`.
+
+Divisas: listado de cuatro monedas, tipo de cambio USD/EUR, conversión MXN/USD con moneda explícita, moneda no soportada en tipo de cambio y conversión, monto inválido.
+
+Pagos: autorización, consulta de pago aprobado y reembolsado, factura, reembolso, pagos y facturas duplicados, reembolso repetido, pago no facturable, pago inexistente en tres operaciones, RFC inválido, monto inválido, moneda no soportada, token inválido y rechazo con ambos tokens de rechazo reconocidos.
+
+El flujo histórico de pago utilizó `PAG-000013` y produjo `FAC-000005`; dichos folios no son fijos. Para reproducirlo se autoriza un nuevo pago con referencia única, se actualiza la variable `FolioPago` y se consulta, factura y reembolsa en ese orden. El estado de pagos se pierde al reiniciar Python. Los ejemplos documentan respuestas históricas; no equivalen a un conjunto automatizado de aserciones. Se indicó corregir la petición principal de reembolso para usar `FolioPago`; la última exportación corregida aún debe verificarse.
+
+### 3. Regresión automatizada
+
+Con ambos proveedores Python activos, se ejecutó desde `api`:
+
+```powershell
+.\mvnw.cmd clean "-Dtest=DivisasSoapIT,PagosSoapIT,ServicioNoDisponibleIT,SoapExecutorTest,GlobalExceptionHandlerTest,DivisasControllerTest" test
+```
+
+Resultado reportado el 03/12/2026 a las 20:30:22 (UTC-06:00):
+
+```text
+Tests run: 34, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+Total time: 16.879 s
+```
+
+Se comprobó la regeneración de clientes y la regresión de la infraestructura cubierta por esas pruebas. La presencia de `monedaDestino` se comprobó directamente en Postman; las 34 pruebas existentes no constituyen una nueva prueba automatizada específica del campo ni sustituyen los 18 casos REST del enunciado.
+
+### 4. Integración y pendientes
+
+Se incorporó el commit `49c8bd7` (`feat: habitaciones y huespedes`) mediante `git merge --ff-only origin/develop`, sin conflictos ni pérdida de cambios locales. Agrega ocho archivos de controladores, servicios, repositorios, DTO y datos iniciales de habitaciones y huéspedes. Se verificó sincronización 0/0 y los conteos de 6 y 18 capturas. Esta integración ocurrió después de la ejecución de las 34 pruebas indicada arriba; falta repetirlas sobre el código integrado y comprobar funcionalmente el módulo de Mafer.
+
+Se prepara un único commit directo a `develop` con código SOAP, WSDL, adaptador, colecciones, capturas y documentación, según la decisión del responsable. No se registra todavía un commit ni push exitoso de esta corrección.
+
+Pendientes: verificar la exportación final de pagos, repetir pruebas tras la integración, publicar y verificar los archivos en GitHub; completar reservas, los 18 casos REST, pruebas de los módulos de negocio y el PDF final de arquitectura. La revisión colectiva de acuerdos sigue pendiente.

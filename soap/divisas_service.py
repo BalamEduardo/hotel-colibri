@@ -63,10 +63,12 @@ def convertir(monto, origen, destino):
 
     monto_convertido = monto * tasa_origen / tasa_destino
 
-    return monto_convertido.quantize(
+    monto_redondeado = monto_convertido.quantize(
         Decimal("0.01"),
         rounding=ROUND_HALF_UP
     )
+
+    return monto_redondeado, destino
 
 
 class DivisasService(ServiceBase):
@@ -79,7 +81,13 @@ class DivisasService(ServiceBase):
     def obtenerTipoCambio(ctx, origen, destino):
         return obtenerTipoCambio(origen, destino)
 
-    @rpc(SpyneDecimal (min_occurs=1, nillable=False), Unicode(min_occurs=1, nillable=False), Unicode(min_occurs=1, nillable=False), _returns=SpyneDecimal)
+    @rpc(
+        SpyneDecimal(min_occurs=1, nillable=False),
+        Unicode(min_occurs=1, nillable=False),
+        Unicode(min_occurs=1, nillable=False),
+        _returns=(SpyneDecimal, Unicode),
+        _out_variable_names=("convertirResult", "monedaDestino")
+    )
     def convertir(ctx, monto, origen, destino):
         return convertir(monto, origen, destino)
 
