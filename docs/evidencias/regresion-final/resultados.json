@@ -1,0 +1,1094 @@
+{
+  "commit": "5c0eccd1cc1e309061f7f77f464fa2214ba191f6",
+  "base_url": "http://127.0.0.1:18080/api/v1",
+  "casos_aprobados": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "peticiones": [
+    {
+      "caso": "PRE habitaciones",
+      "fecha": "2026-12-04T03:45:24.001138-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/habitaciones",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "1090",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": [
+        {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 1,
+          "numero": "101",
+          "tipo": "SENCILLA",
+          "capacidad": 1,
+          "precioPorNoche": 1200.0,
+          "activa": true,
+          "identifier": "101",
+          "name": "Habitación 101 · SENCILLA",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 1
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1200.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 3,
+          "numero": "201",
+          "tipo": "SUITE",
+          "capacidad": 4,
+          "precioPorNoche": 3500.0,
+          "activa": true,
+          "identifier": "201",
+          "name": "Habitación 201 · SUITE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 4
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 3500.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        }
+      ]
+    },
+    {
+      "caso": "PRE reservas",
+      "fecha": "2026-12-04T03:45:24.020076-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "2",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": []
+    },
+    {
+      "caso": "PRE huespedes",
+      "fecha": "2026-12-04T03:45:24.039089-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/huespedes",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "2",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": []
+    },
+    {
+      "caso": "PRE crear huesped",
+      "fecha": "2026-12-04T03:45:24.159755-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/huespedes",
+      "solicitud": {
+        "nombre": "Ana Torres",
+        "correo": "ana.regresion@example.com",
+        "telefono": "2291234567"
+      },
+      "http": 201,
+      "cabeceras": {
+        "Location": "/api/v1/huespedes/1",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "identifier": "1",
+        "name": "Ana Torres",
+        "email": "ana.regresion@example.com",
+        "telephone": "2291234567"
+      }
+    },
+    {
+      "caso": "01",
+      "fecha": "2026-12-04T03:45:24.624731-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/divisas",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "25",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": [
+        "MXN",
+        "USD",
+        "EUR",
+        "CAD"
+      ]
+    },
+    {
+      "caso": "02",
+      "fecha": "2026-12-04T03:45:24.686656-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": {
+        "habitacionId": 2,
+        "huespedId": 1,
+        "fechaEntrada": "2027-01-15",
+        "fechaSalida": "2027-01-18",
+        "numeroHuespedes": 2
+      },
+      "http": 201,
+      "cabeceras": {
+        "Location": "/api/v1/reservas/1",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 1,
+        "reservationId": "RES-1",
+        "reservationStatus": "https://schema.org/ReservationPending",
+        "checkinTime": "2027-01-15",
+        "checkoutTime": "2027-01-18",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "PENDIENTE",
+        "totalMxn": 5400.0,
+        "folioPago": null,
+        "monedaPago": null,
+        "montoPagado": null,
+        "folioFactura": null
+      }
+    },
+    {
+      "caso": "03",
+      "fecha": "2026-12-04T03:45:24.720097-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": {
+        "habitacionId": 2,
+        "huespedId": 1,
+        "fechaEntrada": "2027-01-17",
+        "fechaSalida": "2027-01-19",
+        "numeroHuespedes": 2
+      },
+      "http": 409,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "La habitación está ocupada en esas fechas",
+        "status": 409,
+        "title": "Conflict"
+      }
+    },
+    {
+      "caso": "04",
+      "fecha": "2026-12-04T03:45:24.727130-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": {
+        "habitacionId": 2,
+        "huespedId": 1,
+        "fechaEntrada": "2027-01-25",
+        "fechaSalida": "2027-01-22",
+        "numeroHuespedes": 2
+      },
+      "http": 400,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "La entrada no puede estar en el pasado y la salida debe ser posterior",
+        "status": 400,
+        "title": "Bad Request"
+      }
+    },
+    {
+      "caso": "05",
+      "fecha": "2026-12-04T03:45:24.767084-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": {
+        "habitacionId": 2,
+        "huespedId": 1,
+        "fechaEntrada": "2027-01-20",
+        "fechaSalida": "2027-01-23",
+        "numeroHuespedes": 4
+      },
+      "http": 422,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "Capacidad de la habitación excedida",
+        "status": 422,
+        "title": "Unprocessable Content"
+      }
+    },
+    {
+      "caso": "06 USD",
+      "fecha": "2026-12-04T03:45:24.820555-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/cotizacion?moneda=USD",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "142",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "PriceSpecification",
+        "reservationId": "RES-1",
+        "price": 300.0,
+        "priceCurrency": "USD",
+        "totalMxn": 5400.0
+      }
+    },
+    {
+      "caso": "06 EUR",
+      "fecha": "2026-12-04T03:45:24.855551-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/cotizacion?moneda=EUR",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "142",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "PriceSpecification",
+        "reservationId": "RES-1",
+        "price": 257.14,
+        "priceCurrency": "EUR",
+        "totalMxn": 5400.0
+      }
+    },
+    {
+      "caso": "06 CAD",
+      "fecha": "2026-12-04T03:45:24.895355-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/cotizacion?moneda=CAD",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "142",
+        "Date": "Fri, 04 Dec 2026 09:45:24 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "PriceSpecification",
+        "reservationId": "RES-1",
+        "price": 415.38,
+        "priceCurrency": "CAD",
+        "totalMxn": 5400.0
+      }
+    },
+    {
+      "caso": "07",
+      "fecha": "2026-12-04T03:45:25.030834-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/cotizacion?moneda=JPY",
+      "solicitud": null,
+      "http": 400,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "Moneda no soportada",
+        "status": 400,
+        "title": "Bad Request"
+      }
+    },
+    {
+      "caso": "08",
+      "fecha": "2026-12-04T03:45:25.073969-06:00",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/estado",
+      "solicitud": {
+        "estado": "EN_CURSO"
+      },
+      "http": 409,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "La operación requiere estado CONFIRMADA; estado actual: PENDIENTE",
+        "status": 409,
+        "title": "Conflict"
+      }
+    },
+    {
+      "caso": "09",
+      "fecha": "2026-12-04T03:45:25.169179-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/pago",
+      "solicitud": {
+        "moneda": "USD",
+        "tokenTarjeta": "tok_aprobada"
+      },
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "937",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 1,
+        "reservationId": "RES-1",
+        "reservationStatus": "https://schema.org/ReservationConfirmed",
+        "checkinTime": "2027-01-15",
+        "checkoutTime": "2027-01-18",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "CONFIRMADA",
+        "totalMxn": 5400.0,
+        "folioPago": "PAG-000001",
+        "monedaPago": "USD",
+        "montoPagado": 300.0,
+        "folioFactura": null
+      }
+    },
+    {
+      "caso": "10",
+      "fecha": "2026-12-04T03:45:25.201297-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/pago",
+      "solicitud": {
+        "moneda": "USD",
+        "tokenTarjeta": "tok_aprobada"
+      },
+      "http": 409,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "La operación requiere estado PENDIENTE; estado actual: CONFIRMADA",
+        "status": 409,
+        "title": "Conflict"
+      }
+    },
+    {
+      "caso": "11 PRE",
+      "fecha": "2026-12-04T03:45:25.236914-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": {
+        "habitacionId": 2,
+        "huespedId": 1,
+        "fechaEntrada": "2027-01-20",
+        "fechaSalida": "2027-01-23",
+        "numeroHuespedes": 2
+      },
+      "http": 201,
+      "cabeceras": {
+        "Location": "/api/v1/reservas/2",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 2,
+        "reservationId": "RES-2",
+        "reservationStatus": "https://schema.org/ReservationPending",
+        "checkinTime": "2027-01-20",
+        "checkoutTime": "2027-01-23",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "PENDIENTE",
+        "totalMxn": 5400.0,
+        "folioPago": null,
+        "monedaPago": null,
+        "montoPagado": null,
+        "folioFactura": null
+      }
+    },
+    {
+      "caso": "11a",
+      "fecha": "2026-12-04T03:45:25.277721-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/2/pago",
+      "solicitud": {
+        "moneda": "USD",
+        "tokenTarjeta": "tok_fondos_insuficientes"
+      },
+      "http": 422,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "Pago rechazado",
+        "status": 422,
+        "title": "Unprocessable Content"
+      }
+    },
+    {
+      "caso": "11b",
+      "fecha": "2026-12-04T03:45:25.312028-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/2",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "923",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 2,
+        "reservationId": "RES-2",
+        "reservationStatus": "https://schema.org/ReservationPending",
+        "checkinTime": "2027-01-20",
+        "checkoutTime": "2027-01-23",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "PENDIENTE",
+        "totalMxn": 5400.0,
+        "folioPago": null,
+        "monedaPago": null,
+        "montoPagado": null,
+        "folioFactura": null
+      }
+    },
+    {
+      "caso": "12",
+      "fecha": "2026-12-04T03:45:25.350843-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/factura",
+      "solicitud": {
+        "rfc": "XAXX010101000",
+        "razonSocial": "Publico en general"
+      },
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "945",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 1,
+        "reservationId": "RES-1",
+        "reservationStatus": "https://schema.org/ReservationConfirmed",
+        "checkinTime": "2027-01-15",
+        "checkoutTime": "2027-01-18",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "CONFIRMADA",
+        "totalMxn": 5400.0,
+        "folioPago": "PAG-000001",
+        "monedaPago": "USD",
+        "montoPagado": 300.0,
+        "folioFactura": "FAC-000001"
+      }
+    },
+    {
+      "caso": "13 PRE",
+      "fecha": "2026-12-04T03:45:25.405045-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/2/pago",
+      "solicitud": {
+        "moneda": "MXN",
+        "tokenTarjeta": "tok_aprobada"
+      },
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "938",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 2,
+        "reservationId": "RES-2",
+        "reservationStatus": "https://schema.org/ReservationConfirmed",
+        "checkinTime": "2027-01-20",
+        "checkoutTime": "2027-01-23",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "CONFIRMADA",
+        "totalMxn": 5400.0,
+        "folioPago": "PAG-000002",
+        "monedaPago": "MXN",
+        "montoPagado": 5400.0,
+        "folioFactura": null
+      }
+    },
+    {
+      "caso": "13",
+      "fecha": "2026-12-04T03:45:25.448837-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/2/factura",
+      "solicitud": {
+        "rfc": "ABC123",
+        "razonSocial": "Publico en general"
+      },
+      "http": 400,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "RFC inválido",
+        "status": 400,
+        "title": "Bad Request"
+      }
+    },
+    {
+      "caso": "14",
+      "fecha": "2026-12-04T03:45:25.487536-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/habitaciones/disponibles?fechaEntrada=2027-01-15&fechaSalida=2027-01-18&numeroHuespedes=2",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "362",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": [
+        {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 3,
+          "numero": "201",
+          "tipo": "SUITE",
+          "capacidad": 4,
+          "precioPorNoche": 3500.0,
+          "activa": true,
+          "identifier": "201",
+          "name": "Habitación 201 · SUITE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 4
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 3500.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        }
+      ]
+    },
+    {
+      "caso": "15a",
+      "fecha": "2026-12-04T03:45:25.537078-06:00",
+      "metodo": "PATCH",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/estado",
+      "solicitud": {
+        "estado": "CANCELADA"
+      },
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "944",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 1,
+        "reservationId": "RES-1",
+        "reservationStatus": "https://schema.org/ReservationCancelled",
+        "checkinTime": "2027-01-15",
+        "checkoutTime": "2027-01-18",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "CANCELADA",
+        "totalMxn": 5400.0,
+        "folioPago": "PAG-000001",
+        "monedaPago": "USD",
+        "montoPagado": 300.0,
+        "folioFactura": "FAC-000001"
+      }
+    },
+    {
+      "caso": "15b",
+      "fecha": "2026-12-04T03:45:25.542799-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18002/",
+      "solicitud": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:p=\"http://hotelcolibri.mx/pagos\"><soap:Body><p:consultarPago><p:folioPago>PAG-000001</p:folioPago></p:consultarPago></soap:Body></soap:Envelope>",
+      "http": 200,
+      "cabeceras": {
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Server": "WSGIServer/0.2 CPython/3.11.9",
+        "Content-Type": "text/xml; charset=utf-8",
+        "Content-Length": "331"
+      },
+      "respuesta": "<?xml version='1.0' encoding='UTF-8'?>\n<soap11env:Envelope xmlns:soap11env=\"http://schemas.xmlsoap.org/soap/envelope/\" xmlns:tns=\"http://hotelcolibri.mx/pagos\"><soap11env:Body><tns:consultarPagoResponse><tns:consultarPagoResult>REEMBOLSADO</tns:consultarPagoResult></tns:consultarPagoResponse></soap11env:Body></soap11env:Envelope>"
+    },
+    {
+      "caso": "16",
+      "fecha": "2026-12-04T03:45:25.562156-06:00",
+      "metodo": "POST",
+      "url": "http://127.0.0.1:18080/api/v1/reservas",
+      "solicitud": {
+        "habitacionId": 2,
+        "huespedId": 1,
+        "fechaEntrada": "2027-01-17",
+        "fechaSalida": "2027-01-19",
+        "numeroHuespedes": 2
+      },
+      "http": 201,
+      "cabeceras": {
+        "Location": "/api/v1/reservas/3",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 3,
+        "reservationId": "RES-3",
+        "reservationStatus": "https://schema.org/ReservationPending",
+        "checkinTime": "2027-01-17",
+        "checkoutTime": "2027-01-19",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 3600.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "PENDIENTE",
+        "totalMxn": 3600.0,
+        "folioPago": null,
+        "monedaPago": null,
+        "montoPagado": null,
+        "folioFactura": null
+      }
+    },
+    {
+      "caso": "17",
+      "fecha": "2026-12-04T03:45:25.593415-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1",
+      "solicitud": null,
+      "http": 200,
+      "cabeceras": {
+        "Content-Type": "application/json",
+        "Content-Length": "944",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "@context": "https://schema.org",
+        "@type": "LodgingReservation",
+        "id": 1,
+        "reservationId": "RES-1",
+        "reservationStatus": "https://schema.org/ReservationCancelled",
+        "checkinTime": "2027-01-15",
+        "checkoutTime": "2027-01-18",
+        "underName": {
+          "@context": "https://schema.org",
+          "@type": "Person",
+          "identifier": "1",
+          "name": "Ana Torres",
+          "email": "ana.regresion@example.com",
+          "telephone": "2291234567"
+        },
+        "reservationFor": {
+          "@context": "https://schema.org",
+          "@type": "HotelRoom",
+          "id": 2,
+          "numero": "102",
+          "tipo": "DOBLE",
+          "capacidad": 2,
+          "precioPorNoche": 1800.0,
+          "activa": true,
+          "identifier": "102",
+          "name": "Habitación 102 · DOBLE",
+          "occupancy": {
+            "@type": "QuantitativeValue",
+            "maxValue": 2
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1800.0,
+            "priceCurrency": "MXN",
+            "availability": "https://schema.org/InStock"
+          }
+        },
+        "totalPrice": 5400.0,
+        "priceCurrency": "MXN",
+        "numAdults": 2,
+        "estadoHotel": "CANCELADA",
+        "totalMxn": 5400.0,
+        "folioPago": "PAG-000001",
+        "monedaPago": "USD",
+        "montoPagado": 300.0,
+        "folioFactura": "FAC-000001"
+      }
+    },
+    {
+      "caso": "18",
+      "fecha": "2026-12-04T03:45:25.937839-06:00",
+      "metodo": "GET",
+      "url": "http://127.0.0.1:18080/api/v1/reservas/1/cotizacion?moneda=USD",
+      "solicitud": null,
+      "http": 503,
+      "cabeceras": {
+        "Content-Type": "application/problem+json",
+        "Transfer-Encoding": "chunked",
+        "Date": "Fri, 04 Dec 2026 09:45:25 GMT",
+        "Connection": "close"
+      },
+      "respuesta": {
+        "detail": "El servicio SOAP no está disponible",
+        "status": 503,
+        "title": "Service Unavailable"
+      }
+    }
+  ]
+}
