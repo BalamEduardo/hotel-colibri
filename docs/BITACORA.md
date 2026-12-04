@@ -483,3 +483,52 @@ Se incorporó el commit `49c8bd7` (`feat: habitaciones y huespedes`) mediante `g
 Se prepara un único commit directo a `develop` con código SOAP, WSDL, adaptador, colecciones, capturas y documentación, según la decisión del responsable. No se registra todavía un commit ni push exitoso de esta corrección.
 
 Pendientes: verificar la exportación final de pagos, repetir pruebas tras la integración, publicar y verificar los archivos en GitHub; completar reservas, los 18 casos REST, pruebas de los módulos de negocio y el PDF final de arquitectura. La revisión colectiva de acuerdos sigue pendiente.
+
+---
+
+## 4 de diciembre de 2026 — Cierre técnico e integración final
+
+**Responsable del registro:** Balam. Las aportaciones de Mafer y Eduardo se identifican por sus commits y archivos publicados. Esta entrada actualiza los pendientes históricos; no supone una aprobación colectiva de las decisiones de integración.
+
+### 1. Consolidación de servicios y módulos de negocio
+
+El commit `2c94e10` publicó la corrección del contrato de divisas (`convertirResult` y `monedaDestino`), el adaptador Java, las colecciones SOAP y las 24 capturas. La integración de habitaciones y huéspedes de Mafer continuó con las validaciones de `a5acb85` y los DTOs semánticos de `edd0608`.
+
+Ante la ausencia de una implementación publicada de reservas durante la revisión previa a la entrega, Balam creó `feature/reservas-rescate` desde `edd0608`. Se implementaron creación, consulta y filtros de reservas, disponibilidad por fechas y capacidad, cotización, pago, facturación, cancelación con reembolso y transiciones de llegada y salida. Se añadieron DTOs JSON-LD, validaciones de entrada y bloqueos pesimistas para operaciones críticas. El commit `b8026e5` incluyó el módulo, la colección REST y 22 capturas.
+
+En `2e7010a` se completó la representación JSON-LD de habitaciones y la validación de `activa`; la actualización completa exige indicar explícitamente dicho valor. Se incorporaron nueve pruebas complementarias, sus capturas y ejemplos en la colección REST. Se conservaron los servicios y repositorios de habitaciones y huéspedes de Mafer.
+
+### 2. Integración de las aportaciones de Eduardo
+
+Eduardo publicó `3b71a0d` y `150d081` en develop. Su implementación alternativa incluía reservas, disponibilidad, cotizaciones, pagos, facturación, reembolso y transiciones de estado. La comparación identificó diferencias en los contratos de respuesta, validaciones, filtros de disponibilidad, JSON-LD y control de concurrencia. También incorporó build-helper-maven-plugin para registrar las fuentes generadas por wsimport y un cambio en api/mvnw.
+
+Para conservar la implementación ya probada, Balam creó integration/entrega-final desde `2e7010a`, unió los historiales con `git merge --no-commit --no-ff -s ours 150d081` y recuperó selectivamente api/pom.xml y api/mvnw desde `150d081`. El resultado se registró en el merge `5870593`. El modelo de reservas de la base compartida y las aportaciones previas de ambos compañeros permanecen en el sistema. La implementación alternativa de Eduardo queda en el historial, pero no es la que se ejecuta en la versión integrada. No se eliminaron commits ni se empleó force push.
+
+La decisión se adoptó para cerrar la entrega con una versión comprobada. Queda pendiente su revisión colectiva; no se registra una aceptación de los compañeros que no esté acreditada.
+
+### 3. Pruebas y evidencias
+
+| Verificación | Resultado |
+|---|---|
+| Pruebas directas SOAP en Postman | 24 ejemplos y 24 capturas: 6 de divisas y 18 de pagos |
+| Pruebas REST en Postman | 22 capturas de casos obligatorios y 9 complementarias de habitaciones |
+| Maven sobre la integración 5870593 | 19 pruebas, 0 fallos, 0 errores, 0 omitidas; BUILD SUCCESS |
+| Regresión automatizada de aceptación sobre 5870593 | 18/18 casos aprobados; 28 peticiones registradas |
+
+Maven terminó el 04/12 a las 02:42:43 y compiló 67 fuentes Java; se verificaron los clientes generados, MySQL y el contexto Spring. Las 34 pruebas reportadas anteriormente corresponden a otra selección de pruebas de infraestructura.
+
+En la exportación original de Postman se detectaron metadatos HTTP incoherentes con algunos cuerpos de respuesta. Se normalizaron los metadatos y se conservaron los cuerpos; algunas capturas posteriores mostraban ejemplos guardados. Para despejar esa incertidumbre, se realizó una regresión real el 04/12 a las 02:53:56–02:53:59 en una base separada, con API en 18080 y proveedores SOAP en 18001 y 18002. El registro confirma la reserva de 5400 MXN, conversiones de 300 USD, 257.14 EUR y 415.38 CAD, pago confirmado, factura, rechazo sin cambio de estado, cancelación, reembolso verificado directamente mediante SOAP, liberación de fechas, JSON-LD y respuesta 503 sin trazas internas. Los casos 02, 10, 13 y 18 quedaron corroborados con respuestas reales.
+
+El commit `0c543d9` publicó tests/regresion_hotel_colibri.py y docs/evidencias/regresion/resultados.json. El script exige el commit probado y una instalación limpia; el README explica cómo reproducirlo sin modificar la base original. La colección REST conserva los ejemplos históricos y la regresión aporta evidencia independiente. En total se recopilaron 55 capturas y tres colecciones Postman.
+
+### 4. Aportaciones registradas
+
+- **Balam:** proveedores SOAP, WSDL, integración Java-SOAP, infraestructura de errores, implementación e integración final de reservas, ampliación semántica, validaciones, colecciones, evidencias, regresión y README.
+- **Mafer:** gestión de habitaciones y huéspedes, persistencia, datos iniciales, validaciones y DTOs semánticos iniciales.
+- **Eduardo:** modelo y repositorio de reservas de la base compartida, implementación alternativa de reservas y composición, y configuración Maven incorporada a la versión integrada.
+
+### 5. Alcance y pendientes de cierre
+
+La implementación integrada cumple los 18 casos de aceptación verificados. No se ejecutaron pruebas específicas de concurrencia ni de recuperación ante un fallo de MySQL posterior a una operación SOAP exitosa. Los pagos son simulados y sus registros se pierden al reiniciar el proveedor; no existen transacciones distribuidas ni compensación automática ante un fallo de persistencia posterior a una autorización.
+
+El README definitivo se publicó en la rama de integración. Queda pendiente incorporar el PDF de arquitectura y diseño, revisar colectivamente las decisiones, publicar la versión de entrega y realizar la defensa. Por decisión comunicada por Balam, BITACORA.md y ACUERDOS.md se conservan como documentación interna de develop y no formarán parte del árbol final de main.
