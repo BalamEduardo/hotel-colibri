@@ -1,8 +1,8 @@
 # Hotel Colibrí — Acuerdos internos de desarrollo
 
-**Versión:** 0.6 · **Fecha:** 04/12/2026
+**Versión:** 0.7 · **Fecha:** 04/12/2026
 **Equipo:** Balam, Eduardo y Mafer
-**Estado:** implementación integrada y verificada; decisiones de coordinación pendientes de revisión colectiva. La sección 25 contiene el estado técnico vigente y sustituye los pendientes técnicos históricos que ya se cerraron.
+**Estado:** implementación integrada y verificada; decisiones de coordinación pendientes de revisión colectiva. Las secciones 25 y 26 contienen el estado técnico vigente y sustituye los pendientes técnicos históricos que ya se cerraron.
 
 > Guía interna de coordinación. No sustituye el enunciado oficial ni el PDF de arquitectura y diseño que entregaremos. Los requisitos del profesor tienen prioridad. Las decisiones propias aquí descritas son propuestas hasta su aprobación colectiva. Las funcionalidades implementadas se identifican expresamente y su avance se registra en [BITACORA.md](BITACORA.md).
 
@@ -615,3 +615,21 @@ Pendientes de entrega: PDF de arquitectura y diseño conforme al enunciado, revi
 | Versión | Fecha | Cambio | Estado |
 |---|---|---|---|
 | 0.6 | 04/12/2026 | Cierre de implementación y pruebas, integración selectiva de las dos versiones de reservas, contratos vigentes, contribuciones y separación de documentación interna | Estado técnico registrado; decisiones de coordinación pendientes de revisión colectiva |
+
+---
+
+## 26. Actualización de calidad técnica y pruebas
+
+La revisión final de código se realizó en `refactor/revision-final`, commit `5c0eccd`, conservando los contratos y las reglas funcionales previamente comprobados.
+
+- Las entradas REST de habitaciones y huéspedes utilizan DTOs específicos; omitir activa en la creación conserva true y enviarla como null produce 400.
+- El adaptador de divisas valida importe positivo y moneda coincidente si el proveedor incluye el campo opcional monedaDestino. Las respuestas incoherentes se traducen a 502. La ausencia del campo fue probada con mocks, sin verificar otro proveedor real. Los importes que redondean a cero constituyen una limitación.
+- El manejador global traduce el error MySQL 1062 a 409; otras violaciones de integridad mantienen el tratamiento de Spring. Los errores de validación incluyen mensajes específicos sin incorporar valores rechazados.
+- Swagger organiza las operaciones en Divisas, Habitaciones, Huéspedes y Reservas. Se unifica la nomenclatura Java de Reserva sin cambiar el esquema físico.
+- La regresión final sobre `5c0eccd` confirma 18/18 casos aprobados en 28 peticiones. Se reportan además 32 pruebas de Maven y 16 pruebas específicas de integración SOAP aprobadas. La evidencia anterior de 19 pruebas y 18 casos pertenece a la versión previa. No se afirma haber comprobado concurrencia real ni recuperación distribuida.
+
+El script de regresión exige un árbol limpio y permite fijar la versión mediante EXPECTED_COMMIT. Se conserva la evidencia histórica; el registro final se incorpora por separado. La actualización técnica no implica aprobación colectiva de acuerdos internos.
+
+| Versión | Fecha | Cambio | Estado |
+|---|---|---|---|
+| 0.7 | 04/12/2026 | Revisión final de calidad, contratos de entrada, manejo de errores, OpenAPI y ampliación de pruebas | Refactorización verificada en casos de aceptación; integración de ramas y revisión colectiva pendientes |
