@@ -1,13 +1,25 @@
 {
   "info": {
-    "_postman_id": "65f723f9-a756-4609-88e1-73fec2fe7576",
+    "_postman_id": "4de955dd-3ca8-4425-92b5-7233f27fa446",
     "name": "Hotel Colibrí - API REST",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "58930307"
+    "_exporter_id": "58930307",
+    "_collection_link": "https://go.postman.co/collection/58930307-4de955dd-3ca8-4425-92b5-7233f27fa446?source=collection_link"
   },
   "item": [
     {
       "name": "01 — Consultar monedas disponibles",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -66,21 +78,22 @@
           "cookie": [],
           "body": "[\n  \"MXN\",\n  \"USD\",\n  \"EUR\",\n  \"CAD\"\n]"
         }
-      ],
+      ]
+    },
+    {
+      "name": "00 — Preparación: crear huésped",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"HuespedId\", String(pm.response.json().identifier)); }"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "00 — Preparación: crear huésped",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -104,7 +117,10 @@
         },
         "description": "HTTP esperado: 201 Created."
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "02 — Crear reserva",
       "event": [
         {
           "listen": "test",
@@ -112,14 +128,12 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
-              "if (pm.response.code === 201) { pm.collectionVariables.set(\"HuespedId\", String(pm.response.json().identifier)); }"
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"ReservaId\", String(pm.response.json().id)); }",
+              "pm.test(\"Total y estado\", () => { const r=pm.response.json(); pm.expect(r.totalMxn).to.eql(5400); pm.expect(r.estadoHotel).to.eql(\"PENDIENTE\"); pm.expect(pm.response.headers.has(\"Location\")).to.eql(true); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "02 — Crear reserva",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -200,23 +214,22 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 1,\n  \"reservationId\": \"RES-1\",\n  \"reservationStatus\": \"https://schema.org/ReservationPending\",\n  \"checkinTime\": \"2027-01-15\",\n  \"checkoutTime\": \"2027-01-18\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 5400,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"PENDIENTE\",\n  \"totalMxn\": 5400,\n  \"folioPago\": null,\n  \"monedaPago\": null,\n  \"montoPagado\": null,\n  \"folioFactura\": null\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "03 — Traslape de reservas",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
-              "if (pm.response.code === 201) { pm.collectionVariables.set(\"ReservaId\", String(pm.response.json().id)); }",
-              "pm.test(\"Total y estado\", () => { const r=pm.response.json(); pm.expect(r.totalMxn).to.eql(5400); pm.expect(r.estadoHotel).to.eql(\"PENDIENTE\"); pm.expect(pm.response.headers.has(\"Location\")).to.eql(true); });"
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "03 — Traslape de reservas",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -293,22 +306,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"La habitación está ocupada en esas fechas\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "04 — Fechas inválidas",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "04 — Fechas inválidas",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -381,22 +394,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"La entrada no puede estar en el pasado y la salida debe ser posterior\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "05 — Capacidad excedida",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(422); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "05 — Capacidad excedida",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -473,22 +486,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"Capacidad de la habitación excedida\",\n  \"status\": 422,\n  \"title\": \"Unprocessable Content\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "06a — Cotización USD",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(422); });"
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Cotización correcta\", () => { const r=pm.response.json(); pm.expect(r.price).to.eql(300); pm.expect(r.priceCurrency).to.eql(\"USD\"); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "06a — Cotización USD",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -563,7 +576,10 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"PriceSpecification\",\n  \"reservationId\": \"RES-1\",\n  \"price\": 300,\n  \"priceCurrency\": \"USD\",\n  \"totalMxn\": 5400\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "06b — Cotización EUR",
       "event": [
         {
           "listen": "test",
@@ -571,14 +587,11 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Cotización correcta\", () => { const r=pm.response.json(); pm.expect(r.price).to.eql(300); pm.expect(r.priceCurrency).to.eql(\"USD\"); });"
+              "pm.test(\"Cotización correcta\", () => { const r=pm.response.json(); pm.expect(r.price).to.eql(257.14); pm.expect(r.priceCurrency).to.eql(\"EUR\"); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "06b — Cotización EUR",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -653,7 +666,10 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"PriceSpecification\",\n  \"reservationId\": \"RES-1\",\n  \"price\": 257.14,\n  \"priceCurrency\": \"EUR\",\n  \"totalMxn\": 5400\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "06c — Cotización CAD",
       "event": [
         {
           "listen": "test",
@@ -661,14 +677,11 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Cotización correcta\", () => { const r=pm.response.json(); pm.expect(r.price).to.eql(257.14); pm.expect(r.priceCurrency).to.eql(\"EUR\"); });"
+              "pm.test(\"Cotización correcta\", () => { const r=pm.response.json(); pm.expect(r.price).to.eql(415.38); pm.expect(r.priceCurrency).to.eql(\"CAD\"); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "06c — Cotización CAD",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -743,22 +756,22 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"PriceSpecification\",\n  \"reservationId\": \"RES-1\",\n  \"price\": 415.38,\n  \"priceCurrency\": \"CAD\",\n  \"totalMxn\": 5400\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "07 — Moneda no soportada (JPY)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Cotización correcta\", () => { const r=pm.response.json(); pm.expect(r.price).to.eql(415.38); pm.expect(r.priceCurrency).to.eql(\"CAD\"); });"
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "07 — Moneda no soportada (JPY)",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -829,22 +842,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"Moneda no soportada\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "08 — Transición inválida",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "08 — Transición inválida",
+      ],
       "request": {
         "method": "PATCH",
         "header": [],
@@ -925,22 +938,23 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"La operación requiere estado CONFIRMADA; estado actual: PENDIENTE\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "09 — Pago aprobado",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"FolioPago\", pm.response.json().folioPago); }",
+              "pm.test(\"Pago confirmado USD\", () => { const r=pm.response.json(); pm.expect(r.estadoHotel).to.eql(\"CONFIRMADA\"); pm.expect(r.montoPagado).to.eql(300); pm.expect(r.monedaPago).to.eql(\"USD\"); pm.expect(r.folioPago).to.be.ok; });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "09 — Pago aprobado",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1021,23 +1035,22 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 1,\n  \"reservationId\": \"RES-1\",\n  \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n  \"checkinTime\": \"2027-01-15\",\n  \"checkoutTime\": \"2027-01-18\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 5400,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"CONFIRMADA\",\n  \"totalMxn\": 5400,\n  \"folioPago\": \"PAG-000001\",\n  \"monedaPago\": \"USD\",\n  \"montoPagado\": 300,\n  \"folioFactura\": null\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "10 — Pago duplicado",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "if (pm.response.code === 200) { pm.collectionVariables.set(\"FolioPago\", pm.response.json().folioPago); }",
-              "pm.test(\"Pago confirmado USD\", () => { const r=pm.response.json(); pm.expect(r.estadoHotel).to.eql(\"CONFIRMADA\"); pm.expect(r.montoPagado).to.eql(300); pm.expect(r.monedaPago).to.eql(\"USD\"); pm.expect(r.folioPago).to.be.ok; });"
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "10 — Pago duplicado",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1118,22 +1131,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"La operación requiere estado PENDIENTE; estado actual: CONFIRMADA\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "11.0 — Preparación: crear segunda reserva",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"ReservaId2\", String(pm.response.json().id)); }"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "11.0 — Preparación: crear segunda reserva",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1157,22 +1170,22 @@
         },
         "description": "HTTP esperado: 201 Created."
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "11a — Fondos insuficientes",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
-              "if (pm.response.code === 201) { pm.collectionVariables.set(\"ReservaId2\", String(pm.response.json().id)); }"
+              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(422); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "11a — Fondos insuficientes",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1253,22 +1266,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"Pago rechazado\",\n  \"status\": 422,\n  \"title\": \"Unprocessable Content\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "11b — Reserva sigue pendiente",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 422\", function () { pm.response.to.have.status(422); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(422); });"
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Sigue pendiente sin folio\", () => { const r=pm.response.json(); pm.expect(r.estadoHotel).to.eql(\"PENDIENTE\"); pm.expect(r.folioPago).to.eql(null); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "11b — Reserva sigue pendiente",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -1329,7 +1342,10 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 2,\n  \"reservationId\": \"RES-2\",\n  \"reservationStatus\": \"https://schema.org/ReservationPending\",\n  \"checkinTime\": \"2027-01-20\",\n  \"checkoutTime\": \"2027-01-23\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 5400,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"PENDIENTE\",\n  \"totalMxn\": 5400,\n  \"folioPago\": null,\n  \"monedaPago\": null,\n  \"montoPagado\": null,\n  \"folioFactura\": null\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "12 — Emitir factura",
       "event": [
         {
           "listen": "test",
@@ -1337,14 +1353,11 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Sigue pendiente sin folio\", () => { const r=pm.response.json(); pm.expect(r.estadoHotel).to.eql(\"PENDIENTE\"); pm.expect(r.folioPago).to.eql(null); });"
+              "pm.test(\"Factura emitida\", () => { pm.expect(pm.response.json().folioFactura).to.be.ok; });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "12 — Emitir factura",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1425,7 +1438,10 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 1,\n  \"reservationId\": \"RES-1\",\n  \"reservationStatus\": \"https://schema.org/ReservationConfirmed\",\n  \"checkinTime\": \"2027-01-15\",\n  \"checkoutTime\": \"2027-01-18\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 5400,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"CONFIRMADA\",\n  \"totalMxn\": 5400,\n  \"folioPago\": \"PAG-000001\",\n  \"monedaPago\": \"USD\",\n  \"montoPagado\": 300,\n  \"folioFactura\": \"FAC-000001\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "13.0 — Preparación: pagar segunda reserva",
       "event": [
         {
           "listen": "test",
@@ -1433,14 +1449,11 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Factura emitida\", () => { pm.expect(pm.response.json().folioFactura).to.be.ok; });"
+              "pm.test(\"Segunda reserva confirmada\", () => { pm.expect(pm.response.json().estadoHotel).to.eql(\"CONFIRMADA\"); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "13.0 — Preparación: pagar segunda reserva",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1465,22 +1478,22 @@
           ]
         }
       },
-      "response": [],
+      "response": []
+    },
+    {
+      "name": "13 — RFC inválido",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Segunda reserva confirmada\", () => { pm.expect(pm.response.json().estadoHotel).to.eql(\"CONFIRMADA\"); });"
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "13 — RFC inválido",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1557,22 +1570,22 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"RFC inválido\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "14 — Habitaciones disponibles",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"No aparece la habitación 102\", () => { pm.expect(pm.response.json().some(r => String(r.identifier || r.numero) === \"102\")).to.eql(false); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "14 — Habitaciones disponibles",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -1661,7 +1674,10 @@
           "cookie": [],
           "body": "[\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"201\",\n    \"name\": \"Habitación 201 · SUITE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 4\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 3500,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  }\n]"
         }
-      ],
+      ]
+    },
+    {
+      "name": "15a — Cancelación y reembolso",
       "event": [
         {
           "listen": "test",
@@ -1669,14 +1685,11 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"No aparece la habitación 102\", () => { pm.expect(pm.response.json().some(r => String(r.identifier || r.numero) === \"102\")).to.eql(false); });"
+              "pm.test(\"Cancelada\", () => { pm.expect(pm.response.json().estadoHotel).to.eql(\"CANCELADA\"); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "15a — Cancelación y reembolso",
+      ],
       "request": {
         "method": "PATCH",
         "header": [],
@@ -1757,22 +1770,22 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 1,\n  \"reservationId\": \"RES-1\",\n  \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n  \"checkinTime\": \"2027-01-15\",\n  \"checkoutTime\": \"2027-01-18\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 5400,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"CANCELADA\",\n  \"totalMxn\": 5400,\n  \"folioPago\": \"PAG-000001\",\n  \"monedaPago\": \"USD\",\n  \"montoPagado\": 300,\n  \"folioFactura\": \"FAC-000001\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "16 — Liberación de fechas",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"Cancelada\", () => { pm.expect(pm.response.json().estadoHotel).to.eql(\"CANCELADA\"); });"
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Total de nueva reserva\", () => { pm.expect(pm.response.json().totalMxn).to.eql(3600); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "16 — Liberación de fechas",
+      ],
       "request": {
         "method": "POST",
         "header": [],
@@ -1853,22 +1866,22 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 3,\n  \"reservationId\": \"RES-3\",\n  \"reservationStatus\": \"https://schema.org/ReservationPending\",\n  \"checkinTime\": \"2027-01-17\",\n  \"checkoutTime\": \"2027-01-19\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 3600,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"PENDIENTE\",\n  \"totalMxn\": 3600,\n  \"folioPago\": null,\n  \"monedaPago\": null,\n  \"montoPagado\": null,\n  \"folioFactura\": null\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "17 — Representación semántica JSON-LD",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
-              "pm.test(\"Total de nueva reserva\", () => { pm.expect(pm.response.json().totalMxn).to.eql(3600); });"
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON-LD\", () => { const r=pm.response.json(); pm.expect(r[\"@context\"]).to.eql(\"https://schema.org\"); pm.expect(r[\"@type\"]).to.eql(\"LodgingReservation\"); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "17 — Representación semántica JSON-LD",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -1890,15 +1903,6 @@
           "originalRequest": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"@context\": \"https://schema.org\",\r\n    \"@type\": \"LodgingReservation\",\r\n    \"reservationId\": \"RES-1\",\r\n    \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\r\n    \"estadoHotel\": \"CANCELADA\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{BaseUrl}}/reservas/1",
               "host": [
@@ -1938,22 +1942,22 @@
           "cookie": [],
           "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"LodgingReservation\",\n  \"id\": 1,\n  \"reservationId\": \"RES-1\",\n  \"reservationStatus\": \"https://schema.org/ReservationCancelled\",\n  \"checkinTime\": \"2027-01-15\",\n  \"checkoutTime\": \"2027-01-18\",\n  \"underName\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"Person\",\n    \"identifier\": \"1\",\n    \"name\": \"Ana Torres\",\n    \"email\": \"ana.torres@example.com\",\n    \"telephone\": \"2291234567\"\n  },\n  \"reservationFor\": {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  \"totalPrice\": 5400,\n  \"priceCurrency\": \"MXN\",\n  \"numAdults\": 2,\n  \"estadoHotel\": \"CANCELADA\",\n  \"totalMxn\": 5400,\n  \"folioPago\": \"PAG-000001\",\n  \"monedaPago\": \"USD\",\n  \"montoPagado\": 300,\n  \"folioFactura\": \"FAC-000001\"\n}"
         }
-      ],
+      ]
+    },
+    {
+      "name": "18 — Servicio SOAP no disponible",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-              "pm.test(\"JSON-LD\", () => { const r=pm.response.json(); pm.expect(r[\"@context\"]).to.eql(\"https://schema.org\"); pm.expect(r[\"@type\"]).to.eql(\"LodgingReservation\"); });"
+              "pm.test(\"HTTP 503\", function () { pm.response.to.have.status(503); });",
+              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(503); });"
             ]
           }
         }
-      ]
-    },
-    {
-      "name": "18 — Servicio SOAP no disponible",
+      ],
       "request": {
         "method": "GET",
         "header": [],
@@ -1973,7 +1977,8 @@
               "value": "USD"
             }
           ]
-        }
+        },
+        "description": "HTTP esperado: 503 Service Unavailable."
       },
       "response": [
         {
@@ -2023,17 +2028,815 @@
           "cookie": [],
           "body": "{\n  \"detail\": \"El servicio SOAP no está disponible\",\n  \"status\": 503,\n  \"title\": \"Service Unavailable\"\n}"
         }
-      ],
-      "event": [
+      ]
+    },
+    {
+      "name": "Pruebas complementarias",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 503\", function () { pm.response.to.have.status(503); });",
-              "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(503); });"
-            ]
-          }
+          "name": "19 — Consultar habitaciones JSON-LD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Habitaciones JSON-LD\", () => { const a=pm.response.json(); pm.expect(a).to.be.an(\"array\"); pm.expect(a.length).to.be.above(0); pm.expect(a.every(h => h[\"@type\"] === \"HotelRoom\" && h[\"@context\"] === \"https://schema.org\" && Number.isInteger(h.id))).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones"
+              ]
+            },
+            "description": "HTTP esperado: 200 OK."
+          },
+          "response": [
+            {
+              "name": "19 — Consultar habitaciones JSON-LD",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1090"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:03:24 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"id\": 1,\n    \"numero\": \"101\",\n    \"tipo\": \"SENCILLA\",\n    \"capacidad\": 1,\n    \"precioPorNoche\": 1200,\n    \"activa\": true,\n    \"identifier\": \"101\",\n    \"name\": \"Habitación 101 · SENCILLA\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 1\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1200,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"id\": 2,\n    \"numero\": \"102\",\n    \"tipo\": \"DOBLE\",\n    \"capacidad\": 2,\n    \"precioPorNoche\": 1800,\n    \"activa\": true,\n    \"identifier\": \"102\",\n    \"name\": \"Habitación 102 · DOBLE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 2\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 1800,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  },\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"HotelRoom\",\n    \"id\": 3,\n    \"numero\": \"201\",\n    \"tipo\": \"SUITE\",\n    \"capacidad\": 4,\n    \"precioPorNoche\": 3500,\n    \"activa\": true,\n    \"identifier\": \"201\",\n    \"name\": \"Habitación 201 · SUITE\",\n    \"occupancy\": {\n      \"@type\": \"QuantitativeValue\",\n      \"maxValue\": 4\n    },\n    \"offers\": {\n      \"@type\": \"Offer\",\n      \"price\": 3500,\n      \"priceCurrency\": \"MXN\",\n      \"availability\": \"https://schema.org/InStock\"\n    }\n  }\n]",
+              "code": 200,
+              "status": "OK"
+            }
+          ]
+        },
+        {
+          "name": "20 — Crear habitación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"HabitacionPruebaId\", String(pm.response.json().id)); }",
+                  "pm.test(\"Habitación activa por defecto\", () => { const h=pm.response.json(); pm.expect(h.activa).to.eql(true); pm.expect(h.numero).to.eql(\"301\"); pm.expect(pm.response.headers.has(\"Location\")).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1500\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones"
+              ]
+            },
+            "description": "HTTP esperado: 201 Created."
+          },
+          "response": [
+            {
+              "name": "20 — Crear habitación",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1500\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "/api/v1/habitaciones/4"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:06:54 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"HotelRoom\",\n  \"id\": 4,\n  \"numero\": \"301\",\n  \"tipo\": \"DOBLE\",\n  \"capacidad\": 2,\n  \"precioPorNoche\": 1500,\n  \"activa\": true,\n  \"identifier\": \"301\",\n  \"name\": \"Habitación 301 · DOBLE\",\n  \"occupancy\": {\n    \"@type\": \"QuantitativeValue\",\n    \"maxValue\": 2\n  },\n  \"offers\": {\n    \"@type\": \"Offer\",\n    \"price\": 1500,\n    \"priceCurrency\": \"MXN\",\n    \"availability\": \"https://schema.org/InStock\"\n  }\n}",
+              "code": 201,
+              "status": "Created"
+            }
+          ]
+        },
+        {
+          "name": "21 — Número duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1500\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones"
+              ]
+            },
+            "description": "HTTP esperado: 409 Conflict."
+          },
+          "response": [
+            {
+              "name": "21 — Número duplicado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1500\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:09:14 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Ya existe una habitación con el número: 301\",\n  \"status\": 409,\n  \"title\": \"Conflict\"\n}",
+              "code": 409,
+              "status": "Conflict"
+            }
+          ]
+        },
+        {
+          "name": "22 — Capacidad inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"302\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": -1,\r\n    \"precioPorNoche\": 1500,\r\n    \"activa\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones"
+              ]
+            },
+            "description": "HTTP esperado: 400 Bad Request."
+          },
+          "response": [
+            {
+              "name": "22 — Capacidad inválida",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"302\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": -1,\r\n    \"precioPorNoche\": 1500,\r\n    \"activa\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:11:38 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "close"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Los datos proporcionados no son válidos\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "23 — Precio inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"302\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": -1500,\r\n    \"activa\": true\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones"
+              ]
+            },
+            "description": "HTTP esperado: 400 Bad Request."
+          },
+          "response": [
+            {
+              "name": "23 — Precio inválido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"302\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": -1500,\r\n    \"activa\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:12:43 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "close"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Los datos proporcionados no son válidos\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "24 — Activa nula",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"302\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1500,\r\n    \"activa\": null\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones"
+              ]
+            },
+            "description": "HTTP esperado: 400 Bad Request."
+          },
+          "response": [
+            {
+              "name": "24 — Activa nula",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"302\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1500,\r\n    \"activa\": null\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:13:53 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "close"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Los datos proporcionados no son válidos\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "25 — Desactivar habitación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Habitación inactiva\", () => { const h=pm.response.json(); pm.expect(h.activa).to.eql(false); pm.expect(h.offers.availability).to.eql(\"https://schema.org/OutOfStock\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"activa\": false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones/{{HabitacionPruebaId}}",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones",
+                "{{HabitacionPruebaId}}"
+              ]
+            },
+            "description": "HTTP esperado: 200 OK."
+          },
+          "response": [
+            {
+              "name": "25 — Desactivar habitación",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"activa\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones/{{HabitacionPruebaId}}",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones",
+                    "{{HabitacionPruebaId}}"
+                  ]
+                }
+              },
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "364"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:16:19 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"HotelRoom\",\n  \"id\": 4,\n  \"numero\": \"301\",\n  \"tipo\": \"DOBLE\",\n  \"capacidad\": 2,\n  \"precioPorNoche\": 1500,\n  \"activa\": false,\n  \"identifier\": \"301\",\n  \"name\": \"Habitación 301 · DOBLE\",\n  \"occupancy\": {\n    \"@type\": \"QuantitativeValue\",\n    \"maxValue\": 2\n  },\n  \"offers\": {\n    \"@type\": \"Offer\",\n    \"price\": 1500,\n    \"priceCurrency\": \"MXN\",\n    \"availability\": \"https://schema.org/OutOfStock\"\n  }\n}",
+              "code": 200,
+              "status": "OK"
+            }
+          ]
+        },
+        {
+          "name": "26 — Actualización sin activa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"ProblemDetail\", () => { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1600\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones/{{HabitacionPruebaId}}",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones",
+                "{{HabitacionPruebaId}}"
+              ]
+            },
+            "description": "HTTP esperado: 400 Bad Request."
+          },
+          "response": [
+            {
+              "name": "26 — Actualización sin activa",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1600\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones/{{HabitacionPruebaId}}",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones",
+                    "{{HabitacionPruebaId}}"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/problem+json"
+                },
+                {
+                  "key": "Transfer-Encoding",
+                  "value": "chunked"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:17:48 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "close"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"detail\": \"Los datos proporcionados no son válidos\",\n  \"status\": 400,\n  \"title\": \"Bad Request\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "27 — Actualizar habitación inactiva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Precio actualizado sin reactivación\", () => { const h=pm.response.json(); pm.expect(h.precioPorNoche).to.eql(1600); pm.expect(h.activa).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1600,\r\n    \"activa\": false\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{BaseUrl}}/habitaciones/{{HabitacionPruebaId}}",
+              "host": [
+                "{{BaseUrl}}"
+              ],
+              "path": [
+                "habitaciones",
+                "{{HabitacionPruebaId}}"
+              ]
+            },
+            "description": "HTTP esperado: 200 OK."
+          },
+          "response": [
+            {
+              "name": "27 — Actualizar habitación inactiva",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"numero\": \"301\",\r\n    \"tipo\": \"DOBLE\",\r\n    \"capacidad\": 2,\r\n    \"precioPorNoche\": 1600,\r\n    \"activa\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{BaseUrl}}/habitaciones/{{HabitacionPruebaId}}",
+                  "host": [
+                    "{{BaseUrl}}"
+                  ],
+                  "path": [
+                    "habitaciones",
+                    "{{HabitacionPruebaId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "358"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 04 Dec 2026 08:19:35 GMT"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=60"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"HotelRoom\",\n  \"id\": 4,\n  \"numero\": \"301\",\n  \"tipo\": \"DOBLE\",\n  \"capacidad\": 2,\n  \"precioPorNoche\": 1600,\n  \"activa\": false,\n  \"identifier\": \"301\",\n  \"name\": \"Habitación 301 · DOBLE\",\n  \"occupancy\": {\n    \"@type\": \"QuantitativeValue\",\n    \"maxValue\": 2\n  },\n  \"offers\": {\n    \"@type\": \"Offer\",\n    \"price\": 1600,\n    \"priceCurrency\": \"MXN\",\n    \"availability\": \"https://schema.org/OutOfStock\"\n  }\n}"
+            }
+          ]
         }
       ]
     }
@@ -2041,33 +2844,31 @@
   "variable": [
     {
       "key": "BaseUrl",
-      "value": "http://localhost:8080/api/v1",
-      "type": "string"
+      "value": "http://localhost:8080/api/v1"
     },
     {
       "key": "HabitacionId",
-      "value": "2",
-      "type": "string"
+      "value": "2"
     },
     {
       "key": "HuespedId",
-      "value": "1",
-      "type": "string"
+      "value": "1"
     },
     {
       "key": "ReservaId",
-      "value": "1",
-      "type": "string"
+      "value": "1"
     },
     {
       "key": "FolioPago",
-      "value": "PAG-000001",
-      "type": "string"
+      "value": "PAG-000001"
     },
     {
       "key": "ReservaId2",
-      "value": "2",
-      "type": "string"
+      "value": "2"
+    },
+    {
+      "key": "HabitacionPruebaId",
+      "value": "4"
     }
   ]
 }

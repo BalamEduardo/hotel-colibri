@@ -2,12 +2,19 @@ package com.hotelcolibri.api.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.hotelcolibri.api.model.Habitacion;
+import com.hotelcolibri.api.model.TipoHabitacion;
 
 import java.math.BigDecimal;
 
 public record HabitacionLd(
         @JsonProperty("@context") String context,
         @JsonProperty("@type") String type,
+        Long id,
+        String numero,
+        TipoHabitacion tipo,
+        Integer capacidad,
+        BigDecimal precioPorNoche,
+        Boolean activa,
         String identifier,
         String name,
         Occupancy occupancy,
@@ -32,6 +39,12 @@ public record HabitacionLd(
         return new HabitacionLd(
                 "https://schema.org",
                 "HotelRoom",
+                h.getId(),
+                h.getNumero(),
+                h.getTipo(),
+                h.getCapacidad(),
+                h.getPrecioPorNoche(),
+                h.getActiva(),
                 h.getNumero(),
                 "Habitación " + h.getNumero() + " · " + h.getTipo(),
                 new Occupancy("QuantitativeValue", h.getCapacidad()),

@@ -1,6 +1,8 @@
 package com.hotelcolibri.api.controller;
 
 import com.hotelcolibri.api.dto.CambiarActivaRequest;
+import com.hotelcolibri.api.dto.ActualizarHabitacionRequest;
+import com.hotelcolibri.api.dto.HabitacionLd;
 import com.hotelcolibri.api.model.Habitacion;
 import com.hotelcolibri.api.service.HabitacionService;
 import jakarta.validation.Valid;
@@ -21,31 +23,31 @@ public class HabitacionController {
     }
 
     @GetMapping
-    public List<Habitacion> listar() {
-        return habitacionService.listar();
+    public List<HabitacionLd> listar() {
+        return habitacionService.listar().stream().map(HabitacionLd::desde).toList();
     }
 
     @GetMapping("/{id}")
-    public Habitacion obtener(@PathVariable Long id) {
-        return habitacionService.obtener(id);
+    public HabitacionLd obtener(@PathVariable Long id) {
+        return HabitacionLd.desde(habitacionService.obtener(id));
     }
 
     @PostMapping
-    public ResponseEntity<Habitacion> crear(@Valid @RequestBody Habitacion habitacion) {
+    public ResponseEntity<HabitacionLd> crear(@Valid @RequestBody Habitacion habitacion) {
         Habitacion creada = habitacionService.crear(habitacion);
         URI ubicacion = URI.create("/api/v1/habitaciones/" + creada.getId());
-        return ResponseEntity.created(ubicacion).body(creada);
+        return ResponseEntity.created(ubicacion).body(HabitacionLd.desde(creada));
     }
 
     @PutMapping("/{id}")
-    public Habitacion actualizar(@PathVariable Long id,
-                                 @Valid @RequestBody Habitacion habitacion) {
-        return habitacionService.actualizar(id, habitacion);
+    public HabitacionLd actualizar(@PathVariable Long id,
+                                   @Valid @RequestBody ActualizarHabitacionRequest habitacion) {
+        return HabitacionLd.desde(habitacionService.actualizar(id, habitacion.aEntidad()));
     }
 
     @PatchMapping("/{id}")
-    public Habitacion cambiarActiva(@PathVariable Long id,
+    public HabitacionLd cambiarActiva(@PathVariable Long id,
                                     @Valid @RequestBody CambiarActivaRequest cuerpo) {
-        return habitacionService.cambiarActiva(id, cuerpo.activa());
+        return HabitacionLd.desde(habitacionService.cambiarActiva(id, cuerpo.activa()));
     }
 }

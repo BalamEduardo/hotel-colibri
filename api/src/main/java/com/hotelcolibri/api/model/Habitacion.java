@@ -41,6 +41,7 @@ public class Habitacion {
     @Column(name = "precio_por_noche", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioPorNoche;
 
+    @NotNull(message = "El estado activa es obligatorio")
     @Column(nullable = false)
     private Boolean activa = true;
 
