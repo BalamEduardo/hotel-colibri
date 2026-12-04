@@ -5,9 +5,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
+
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 @Entity
@@ -18,16 +22,22 @@ public class Habitacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El numero es obligatorio")
     @Column(nullable = false, unique = true)
     private String numero;
 
+    @NotNull(message = "El tipo es obligatorio")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TipoHabitacion tipo;
 
+    @NotNull(message = "La capacidad es obligatoria")
+    @Positive(message = "La capacidad debe ser mayor que cero")
     @Column(nullable = false)
     private Integer capacidad;
 
+    @NotNull(message = "El precio por noche es obligatorio")
+    @Positive(message = "El precio por noche debe ser mayor que cero")
     @Column(name = "precio_por_noche", nullable = false, precision = 10, scale = 2)
     private BigDecimal precioPorNoche;
 
